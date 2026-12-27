@@ -40,6 +40,8 @@ const DiskClashGame = lazy(() => import('./disk-clash/DiskClashGame.tsx').then((
 const PuzzleClashGame = lazy(() => import('./puzzle-clash/PuzzleClashGame.tsx').then((m) => ({ default: m.PuzzleClashGame })));
 const SketchGuessGame = lazy(() => import('./sketch-guess/SketchGuessGame.tsx').then((m) => ({ default: m.SketchGuessGame })));
 const WordWolfRoomGame = lazy(() => import('./word-wolf-room/WordWolfRoomGame.tsx').then((m) => ({ default: m.WordWolfRoomGame })));
+const WordleDailyGame = lazy(() => import('./wordle-daily/WordleDailyGame.tsx').then((m) => ({ default: m.WordleDailyGame })));
+const ReflexTestGame = lazy(() => import('./reflex-test/ReflexTestGame.tsx').then((m) => ({ default: m.ReflexTestGame })));
 import {
   LifeGameIcon,
   ReversiIcon,
@@ -576,6 +578,30 @@ export const GAMES: GameDefinition[] = [
     icon: WordWolfRoomIcon,
     color: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900/40',
     component: WordWolfRoomGame,
+    isAvailable: true,
+  },
+  {
+    id: 'wordle-daily',
+    title: 'Daily Word',
+    titleJp: 'デイリーワード',
+    category: 'puzzle',
+    description: '毎日共通の5文字英単語を6回以内に当てるワードパズル。絵文字グリッドで結果をSNSシェア！',
+    badge: 'NEW',
+    icon: SemanticWordIcon,
+    color: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-900/40',
+    component: WordleDailyGame,
+    isAvailable: true,
+  },
+  {
+    id: 'reflex-test',
+    title: 'Reflex Test',
+    titleJp: '反射神経テスト',
+    category: 'action',
+    description: '画面が緑に変わった瞬間にタップ！全5ラウンドの平均反応速度（ms）とランクを計測。',
+    badge: 'NEW',
+    icon: DashRunnerIcon,
+    color: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-900/40',
+    component: ReflexTestGame,
     isAvailable: true,
   },
 ];

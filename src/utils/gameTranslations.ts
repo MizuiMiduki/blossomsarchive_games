@@ -328,6 +328,22 @@ export const GAME_TRANSLATIONS: Record<string, Record<SupportedLang, LocalizedGa
     'zh-CN': { title: '谁是卧底联机房', titleSub: '好友派对对战', description: '与好友聚会必备的专属游戏房间。支持单机传递手机轮流看词或通过P2P在线联机。' },
     'zh-TW': { title: '誰是臥底連線房', titleSub: '好友派對對戰', description: '與好友聚會必備的專屬遊戲房間。支援單機傳遞手機輪流看詞或透過P2P線上連線。' },
   },
+  'wordle-daily': {
+    ja: { title: 'デイリーワード', titleSub: '5文字英単語当て', description: '毎日共通の5文字英単語を6回以内に当てるワードパズル。絵文字グリッドで結果をSNSシェア！' },
+    en: { title: 'Daily Word', titleSub: '5-Letter Word Puzzle', description: 'Guess the shared daily 5-letter word in 6 tries. Share your emoji grid with friends!' },
+    ru: { title: 'Слово дня', titleSub: 'Угадай слово из 5 букв', description: 'Угадайте общее слово дня из 5 букв за 6 попыток и поделитесь результатом!' },
+    ko: { title: '데일리 워드', titleSub: '5글자 영단어 맞추기', description: '매일 공통의 5글자 영단어를 6번 안에 맞추는 워드 퍼즐. 이모지 결과 공유 지원!' },
+    'zh-CN': { title: '每日猜词', titleSub: '五字母猜词游戏', description: '在6次机会内猜出每日共通的5字母英文单词，并支持Emoji结果分享！' },
+    'zh-TW': { title: '每日猜詞', titleSub: '五字母猜詞遊戲', description: '在6次機會內猜出每日共通的5字母英文單字，並支援Emoji結果分享！' },
+  },
+  'reflex-test': {
+    ja: { title: '反射神経テスト', titleSub: '反応速度チャレンジ', description: '画面が緑に変わった瞬間にタップ！全5ラウンドの平均反応速度（ms）とランクを計測。' },
+    en: { title: 'Reflex Test', titleSub: 'Reaction Speed Challenge', description: 'Tap the instant the screen turns green! Measure your average reaction time in ms across 5 rounds.' },
+    ru: { title: 'Тест реакции', titleSub: 'Проверка скорости', description: 'Нажмите в ту же секунду, когда экран станет зелёным! Среднее время реакции за 5 раундов.' },
+    ko: { title: '반응속도 테스트', titleSub: '순발력 챌린지', description: '화면이 초록색으로 바뀌는 순간 탭하세요! 5라운드 평균 반응 속도(ms)를 측정합니다.' },
+    'zh-CN': { title: '反应速度测试', titleSub: '瞬间点击挑战', description: '屏幕变绿的瞬间立即点击！测量5轮平均反应时间（毫秒）并评定等级。' },
+    'zh-TW': { title: '反應速度測試', titleSub: '瞬間點擊挑戰', description: '螢幕變綠的瞬間立即點擊！測量5輪平均反應時間（毫秒）並評定等級。' },
+  },
 };
 
 export function getLocalizedGame(
