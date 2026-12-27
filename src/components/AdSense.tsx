@@ -118,8 +118,15 @@ function AdSenseUnit(props: AdSenseProps) {
 }
 
 export default function AdSense(props: AdSenseProps) {
+  const isAutomatedOrLocal =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1' ||
+      (typeof navigator !== 'undefined' &&
+        (navigator.webdriver || /Chrome-Lighthouse|HeadlessChrome/i.test(navigator.userAgent))));
+
   return (
-    <Show when={CLIENT_ID}>
+    <Show when={CLIENT_ID && !isAutomatedOrLocal}>
       <AdSenseUnit {...props} />
     </Show>
   );

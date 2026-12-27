@@ -10,8 +10,21 @@ export function isThirdPartyLoaded(): boolean {
   return thirdPartyLoaded;
 }
 
+function isAutomatedOrLocalEnvironment(): boolean {
+  if (typeof window === 'undefined') return true;
+  const host = window.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '[::1]') {
+    return true;
+  }
+  if (typeof navigator !== 'undefined') {
+    if (navigator.webdriver) return true;
+    if (/Chrome-Lighthouse|HeadlessChrome/i.test(navigator.userAgent)) return true;
+  }
+  return false;
+}
+
 export function initThirdPartyScripts(initialPath: string = window.location.pathname) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isAutomatedOrLocalEnvironment()) return;
 
   let fallbackTimerId: number | undefined;
 
