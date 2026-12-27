@@ -1,6 +1,7 @@
 import { Component, createSignal, For, Show, onCleanup } from 'solid-js';
 import { GameShell } from '../../components/GameShell.tsx';
 import { sound } from '../../utils/sound.ts';
+import { createSeededRandom, getTodayDateKey, hashStringToSeed } from '../../utils/seededRandom.ts';
 import confetti from 'canvas-confetti';
 
 type CellState = {
@@ -22,6 +23,7 @@ const CONFIGS: Record<Difficulty, { rows: number; cols: number; mines: number; l
 
 export const MinesweeperGame: Component = () => {
   const [difficulty, setDifficulty] = createSignal<Difficulty>('easy');
+  const [isDailyMode, setIsDailyMode] = createSignal(false);
   const [grid, setGrid] = createSignal<CellState[][]>([]);
   const [flagsLeft, setFlagsLeft] = createSignal(10);
   const [timer, setTimer] = createSignal(0);
@@ -75,11 +77,14 @@ export const MinesweeperGame: Component = () => {
   const generateMinedBoard = (excludeR: number, excludeC: number): CellState[][] => {
     const { rows, cols, mines } = CONFIGS[difficulty()];
     const current = grid().map((r) => r.map((c) => ({ ...c })));
+    const rng = isDailyMode()
+      ? createSeededRandom(hashStringToSeed(`minesweeper-${getTodayDateKey()}-${difficulty()}`))
+      : Math.random;
     let placed = 0;
 
     while (placed < mines) {
-      const r = Math.floor(Math.random() * rows);
-      const c = Math.floor(Math.random() * cols);
+      const r = Math.floor(rng() * rows);
+      const c = Math.floor(rng() * cols);
       if ((Math.abs(r - excludeR) <= 1 && Math.abs(c - excludeC) <= 1) || current[r][c].isMine) {
         continue;
       }
@@ -355,6 +360,21 @@ export const MinesweeperGame: Component = () => {
                 </button>
               )}
             </For>
+            <button
+              onClick={() => {
+                sound.playPop(540);
+                setIsDailyMode((prev) => !prev);
+                initBoard(difficulty());
+              }}
+              class={`px-2.5 py-1 rounded-xl border text-xs font-bold transition-all active:scale-95 ${
+                isDailyMode()
+                  ? 'bg-amber-500 text-white border-amber-600 shadow-2xs'
+                  : 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700/70'
+              }`}
+              title={`今日の共通盤面 (${getTodayDateKey()})`}
+            >
+              今日の1問
+            </button>
           </div>
 
           <div class="flex items-center gap-2">

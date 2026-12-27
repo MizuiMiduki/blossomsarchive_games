@@ -77,6 +77,7 @@ interface PageMetaOptions {
   baseRoute: string;     // e.g. '/', '/game/blossom-life/' (言語プレフィックスなし)
   fallbackHtml: string;
   jsonLd: Record<string, unknown>;
+  ogImage?: string;
 }
 
 function buildLocalizedHtml(rawHtml: string, options: PageMetaOptions): string {
@@ -134,6 +135,18 @@ ${hreflangLinks}
     html = html.replace(
       /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
       `<meta property="og:description" content="${escapedDesc}" />`
+    );
+  }
+
+  // 5b. og:image & twitter:image (ゲーム個別OGP画像)
+  if (options.ogImage) {
+    html = html.replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image" content="${options.ogImage}" />`
+    );
+    html = html.replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:image" content="${options.ogImage}" />`
     );
   }
 
@@ -297,12 +310,17 @@ for (const id of gameIds) {
 
     const gameFallbackHtml = `<main class="max-w-3xl mx-auto p-6"><h1>${escapeHtml(gameTitle + gameSub)}</h1><p>${escapeHtml(pageDesc)}</p>${instructionsHtml}${guideHtml}<p><a href="${homePath}">${escapeHtml(HOME_METAS[lang].title)}</a></p><nav aria-label="Languages">${altLinksHtml}</nav></main>`;
 
+    const gameOgImage = fs.existsSync(path.resolve('public', 'og', `${id}.png`))
+      ? `${SITE_URL}/og/${id}.png`
+      : `${SITE_URL}/og-image.png`;
+
     const gameJsonLd = {
       '@context': 'https://schema.org',
       '@type': 'VideoGame',
       name: gameTitle + gameSub,
       description: pageDesc,
       url: toAbsoluteUrl(canonicalPath),
+      image: gameOgImage,
       inLanguage: lang === 'zh-CN' ? 'zh-Hans' : lang === 'zh-TW' ? 'zh-Hant' : lang,
       gamePlatform: 'Web Browser',
       applicationCategory: 'Game',
@@ -328,6 +346,7 @@ for (const id of gameIds) {
       baseRoute,
       fallbackHtml: gameFallbackHtml,
       jsonLd: gameJsonLd,
+      ogImage: gameOgImage,
     });
 
     fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');

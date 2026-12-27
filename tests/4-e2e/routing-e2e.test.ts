@@ -69,6 +69,8 @@ export async function runRoutingE2eTests(): Promise<TestContext> {
 
   const sudokuHtml = fs.readFileSync(path.join(distDir, 'game', 'sudoku', 'index.html'), 'utf8');
   ctx.assert(sudokuHtml.includes('攻略のコツ・遊び方'), 'Classic game static HTML includes SEO strategy guide');
+  ctx.assert(sudokuHtml.includes('https://games.blossomsarchive.com/og/sudoku.png'), 'Game page references its dedicated OGP image');
+  ctx.assert(fs.existsSync(path.join(distDir, 'og', 'sudoku.png')), 'Per-game OGP image exists in dist/og/');
 
   const sitemapXml = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
   const sitemapLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());

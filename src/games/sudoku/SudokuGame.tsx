@@ -1,6 +1,7 @@
 import { Component, createSignal, For, Show } from 'solid-js';
 import { GameShell } from '../../components/GameShell.tsx';
 import { sound } from '../../utils/sound.ts';
+import { createSeededRandom, getTodayDateKey, hashStringToSeed } from '../../utils/seededRandom.ts';
 import confetti from 'canvas-confetti';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
@@ -27,6 +28,7 @@ const SEED_BOARD = [
 
 export const SudokuGame: Component = () => {
   const [difficulty, setDifficulty] = createSignal<Difficulty>('easy');
+  const [isDailyMode, setIsDailyMode] = createSignal(false);
   const [board, setBoard] = createSignal<SudokuCell[][]>([]);
   const [selectedCell, setSelectedCell] = createSignal<[number, number] | null>(null);
   const [isNoteMode, setIsNoteMode] = createSignal(false);
@@ -45,9 +47,17 @@ export const SudokuGame: Component = () => {
     '3回ミスするとゲームオーバーになるので、慎重に推理を進めましょう。',
   ];
 
-  const generateBoard = (diff: Difficulty) => {
-    // 盤面シャッフル（数字置換 & 行・列スワップ）
-    const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+  const generateBoard = (diff: Difficulty, daily: boolean = isDailyMode()) => {
+    const rng = daily
+      ? createSeededRandom(hashStringToSeed(`sudoku-${getTodayDateKey()}-${diff}`))
+      : Math.random;
+
+    // 盤面シャッフル（数字置換）
+    const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    for (let i = nums.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
     const map = new Map<number, number>();
     for (let i = 1; i <= 9; i++) map.set(i, nums[i - 1]);
 
@@ -68,8 +78,8 @@ export const SudokuGame: Component = () => {
 
     let removed = 0;
     while (removed < toRemove) {
-      const r = Math.floor(Math.random() * 9);
-      const c = Math.floor(Math.random() * 9);
+      const r = Math.floor(rng() * 9);
+      const c = Math.floor(rng() * 9);
       if (newBoard[r][c].val !== 0) {
         newBoard[r][c].val = 0;
         newBoard[r][c].initial = false;
@@ -245,7 +255,7 @@ export const SudokuGame: Component = () => {
                   onClick={() => {
                     sound.playPop(520);
                     setDifficulty(diff);
-                    generateBoard(diff);
+                    generateBoard(diff, isDailyMode());
                   }}
                   class={`px-2.5 py-1 rounded-xl border text-xs font-bold transition-all active:scale-95 ${
                     difficulty() === diff
@@ -257,6 +267,22 @@ export const SudokuGame: Component = () => {
                 </button>
               )}
             </For>
+            <button
+              onClick={() => {
+                sound.playPop(540);
+                const next = !isDailyMode();
+                setIsDailyMode(next);
+                generateBoard(difficulty(), next);
+              }}
+              class={`px-2.5 py-1 rounded-xl border text-xs font-bold transition-all active:scale-95 ${
+                isDailyMode()
+                  ? 'bg-amber-500 text-white border-amber-600 shadow-2xs'
+                  : 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700/70'
+              }`}
+              title={`今日の共通問題 (${getTodayDateKey()})`}
+            >
+              今日の1問
+            </button>
           </div>
 
           <div class="flex items-center gap-2 font-mono text-xs">
