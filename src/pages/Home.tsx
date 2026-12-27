@@ -743,7 +743,7 @@ export const Home: Component = () => {
 
       {/* フッター */}
       <footer class="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/50 dark:bg-slate-950/50 backdrop-blur-sm py-7 text-center text-xs text-slate-500 dark:text-slate-400">
-        <div class="flex items-center justify-center gap-1.5 mb-1.5">
+        <div class="flex items-center justify-center gap-1.5 mb-2">
           <GamepadIcon size={15} class="text-slate-500 dark:text-slate-400" />
           <a
             href="https://blossomsarchive.com/"
@@ -752,6 +752,29 @@ export const Home: Component = () => {
             BlossomsArchive Games
           </a>
         </div>
+        <nav aria-label="BlossomsArchive Services" class="flex items-center justify-center gap-4 flex-wrap mb-2 text-[11px] font-semibold">
+          <a
+            href="https://blossomsarchive.com/"
+            class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            {getLang() === 'ja' ? 'ブログ' : 'Blog'}
+          </a>
+          <span class="text-slate-300 dark:text-slate-700" aria-hidden="true">|</span>
+          <a
+            href="https://tools.blossomsarchive.com/"
+            onClick={() => trackEvent('cross_site_click', { target: 'tools' })}
+            class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            {getLang() === 'ja' ? '無料Webツール' : 'Web Tools'}
+          </a>
+          <span class="text-slate-300 dark:text-slate-700" aria-hidden="true">|</span>
+          <a
+            href="https://games.blossomsarchive.com/"
+            class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            {getLang() === 'ja' ? 'ミニゲーム' : 'Mini-Games'}
+          </a>
+        </nav>
         <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
           ©2017 - {new Date().getFullYear()} BlossomsArchive
         </div>

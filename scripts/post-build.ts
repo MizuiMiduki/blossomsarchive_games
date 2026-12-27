@@ -193,7 +193,7 @@ for (const opt of LANG_OPTIONS) {
     return `<a href="${lp}" hreflang="${l.code}">${escapeHtml(l.nativeLabel)}</a>`;
   }).join(' ');
 
-  const homeFallbackHtml = `<main class="max-w-4xl mx-auto p-6"><h1>${escapeHtml(meta.title)}</h1><p>${escapeHtml(meta.description)}</p><nav aria-label="Languages">${langLinksHtml}</nav><ul>${gameLinksHtml}</ul></main>`;
+  const homeFallbackHtml = `<main class="max-w-4xl mx-auto p-6"><h1>${escapeHtml(meta.title)}</h1><p>${escapeHtml(meta.description)}</p><nav aria-label="Languages">${langLinksHtml}</nav><ul>${gameLinksHtml}</ul><footer><a href="https://blossomsarchive.com/">BlossomsArchive</a> | <a href="https://tools.blossomsarchive.com/">BlossomsArchive Tools</a></footer></main>`;
 
   const homeJsonLd = {
     '@context': 'https://schema.org',
