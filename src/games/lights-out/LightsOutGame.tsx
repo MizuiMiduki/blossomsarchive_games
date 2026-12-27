@@ -174,7 +174,7 @@ export const LightsOutGame: Component = () => {
         </div>
       }
     >
-      <div class="flex flex-col items-center justify-center gap-3 w-full max-w-md max-h-full select-none p-1">
+      <div class="flex flex-col items-center justify-center gap-3 w-full max-w-md sm:max-w-lg lg:max-w-xl max-h-full select-none p-1">
         {/* 5x5 電脳ライト盤面 */}
         <div class="p-3 sm:p-4 rounded-3xl bg-slate-900 border-4 border-slate-800 shadow-2xl w-full aspect-square flex items-center justify-center">
           <div class="grid grid-cols-5 gap-2 sm:gap-3 bg-slate-950 p-2 sm:p-3 rounded-2xl w-full h-full">

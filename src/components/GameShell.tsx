@@ -10,6 +10,8 @@ import {
   InfoIcon,
   VolumeIcon,
   VolumeXIcon,
+  MoonIcon,
+  SunIcon,
   AwardIcon,
   GamepadIcon,
   TrophyIcon,
@@ -20,6 +22,8 @@ import { t, getLang, getDefaultInstructions } from '../utils/i18n.ts';
 import { LanguageSelector } from './LanguageSelector.tsx';
 import { getLocalizedGame } from '../utils/gameTranslations.ts';
 import {
+  loadAppData,
+  saveAppData,
   recordGameStart,
   updateHighScore,
   recordGamePlay,
@@ -47,6 +51,9 @@ interface GameShellProps {
 export const GameShell: Component<GameShellProps> = (props) => {
   const [showHelp, setShowHelp] = createSignal(false);
   const [isMuted, setIsMuted] = createSignal(sound.getMuted());
+  const [isDark, setIsDark] = createSignal(
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
   const [isNewRecord, setIsNewRecord] = createSignal(false);
   const [stats, setStats] = createSignal(getGameStats(props.id));
   const [viewportHeight, setViewportHeight] = createSignal<string>('100dvh');
@@ -116,6 +123,22 @@ export const GameShell: Component<GameShellProps> = (props) => {
     setIsMuted(next);
     sound.setMuted(next);
     sound.playPop(520);
+  };
+
+  const toggleTheme = () => {
+    sound.playPop(480);
+    const nextDark = !isDark();
+    setIsDark(nextDark);
+    const data = loadAppData();
+    saveAppData({
+      ...data,
+      settings: { ...data.settings, darkMode: nextDark },
+    });
+    if (nextDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   };
 
   const toggleFullscreen = () => {
@@ -252,11 +275,11 @@ export const GameShell: Component<GameShellProps> = (props) => {
             {localizedMeta().title}
           </h1>
           <Show when={props.score !== undefined}>
-            <div class="flex items-center justify-center gap-2 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5 tabular-nums">
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90">
+            <div class="flex items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5 tabular-nums">
+              <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90">
                 {t('score')}: <strong class="text-slate-900 dark:text-white font-bold">{props.score}</strong>
               </span>
-              <span class="hidden xs:inline-flex sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50/90 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300">
+              <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-50/90 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300">
                 {t('highScore')}: <strong class="font-bold">{stats().highScore}</strong>
               </span>
             </div>
@@ -270,9 +293,9 @@ export const GameShell: Component<GameShellProps> = (props) => {
               sound.playPop(450);
               setShowHelp(true);
             }}
-            title={t('howToPlay')}
+            title={`${localizedMeta().title} ${t('howToPlay')}`}
             aria-label={t('howToPlay')}
-            class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
+            class="p-1.5 sm:p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <InfoIcon size={18} />
           </button>
@@ -280,17 +303,27 @@ export const GameShell: Component<GameShellProps> = (props) => {
             onClick={toggleSound}
             title={isMuted() ? t('soundUnmute') : t('soundMute')}
             aria-label={isMuted() ? t('soundUnmute') : t('soundMute')}
-            class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
+            class="p-1.5 sm:p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <Show when={isMuted()} fallback={<VolumeIcon size={18} />}>
               <VolumeXIcon size={18} class="text-slate-400 dark:text-slate-500" />
             </Show>
           </button>
           <button
+            onClick={toggleTheme}
+            title={isDark() ? t('themeLight') : t('themeDark')}
+            aria-label={isDark() ? t('themeLight') : t('themeDark')}
+            class="p-1.5 sm:p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
+          >
+            <Show when={isDark()} fallback={<MoonIcon size={18} />}>
+              <SunIcon size={18} class="text-amber-400" />
+            </Show>
+          </button>
+          <button
             onClick={handleShare}
             title={t('shareResult')}
             aria-label={t('shareResult')}
-            class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
+            class="p-1.5 sm:p-2 hidden sm:flex text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <ShareIcon size={18} />
           </button>
@@ -301,15 +334,15 @@ export const GameShell: Component<GameShellProps> = (props) => {
             }}
             title={t('retryStage')}
             aria-label={t('retryStage')}
-            class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
+            class="p-1.5 sm:p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <RotateCcwIcon size={18} />
           </button>
           <button
             onClick={toggleFullscreen}
-            title="Fullscreen"
+            title={getLang() === 'ja' ? '全画面表示' : 'Fullscreen'}
             aria-label="Fullscreen"
-            class="p-2 hidden sm:flex text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
+            class="p-1.5 sm:p-2 hidden sm:flex text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <MaximizeIcon size={18} />
           </button>

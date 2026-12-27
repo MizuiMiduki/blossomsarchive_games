@@ -383,7 +383,7 @@ export const ChessGame: Component = () => {
         </div>
       }
     >
-      <div class="flex flex-col items-center gap-2 w-full max-w-lg">
+      <div class="flex flex-col items-center gap-2 w-full max-w-lg sm:max-w-xl lg:max-w-2xl">
         {/* P2P 接続パネル */}
         <Show when={playMode() === 'p2p' && p2pStatus() !== 'connected'}>
           <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-emerald-500/30 text-xs animate-in fade-in">

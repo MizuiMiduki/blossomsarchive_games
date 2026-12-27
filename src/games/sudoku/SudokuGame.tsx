@@ -268,7 +268,7 @@ export const SudokuGame: Component = () => {
     >
       <div class="w-full max-w-md h-full flex flex-col items-center justify-center relative min-h-0 select-none p-2 gap-2.5">
         {/* 9x9 数独盤面 */}
-        <div class="w-full aspect-square max-w-[380px] bg-slate-900 border-3 border-slate-800 dark:border-slate-700 rounded-2xl overflow-hidden shadow-xl grid grid-cols-9 p-0.5">
+        <div class="w-full aspect-square max-w-[380px] sm:max-w-[480px] lg:max-w-[520px] max-h-[calc(100dvh-240px)] bg-slate-900 border-3 border-slate-800 dark:border-slate-700 rounded-2xl overflow-hidden shadow-xl grid grid-cols-9 p-0.5">
           <For each={board()}>
             {(row, r) => (
               <For each={row}>
@@ -329,7 +329,7 @@ export const SudokuGame: Component = () => {
         </div>
 
         {/* コントロール・数字キーパッド */}
-        <div class="w-full max-w-[380px] flex flex-col gap-2">
+        <div class="w-full max-w-[380px] sm:max-w-[480px] lg:max-w-[520px] flex flex-col gap-2">
           {/* 機能ボタン */}
           <div class="flex items-center justify-between gap-2 px-1 text-xs">
             <button

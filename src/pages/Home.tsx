@@ -35,6 +35,35 @@ import {
 } from '../utils/sync.ts';
 import AdSense from '../components/AdSense.tsx';
 
+const BADGE_TRANSLATIONS: Record<string, Record<string, string>> = {
+  人気: { en: 'Popular', ru: 'Популярное', ko: '인기', 'zh-CN': '热门', 'zh-TW': '熱門' },
+  定番: { en: 'Classic', ru: 'Классика', ko: '정석', 'zh-CN': '经典', 'zh-TW': '經典' },
+  名作: { en: 'Masterpiece', ru: 'Хит', ko: '명작', 'zh-CN': '名作', 'zh-TW': '名作' },
+  パズル: { en: 'Puzzle', ru: 'Пазл', ko: '퍼즐', 'zh-CN': '益智', 'zh-TW': '益智' },
+  爽快: { en: 'Fast-Paced', ru: 'Драйв', ko: '상쾌', 'zh-CN': '爽快', 'zh-TW': '爽快' },
+  AI生成: { en: 'AI Gen', ru: 'ИИ', ko: 'AI 생성', 'zh-CN': 'AI生成', 'zh-TW': 'AI生成' },
+  ローカルAI: { en: 'Local AI', ru: 'Лок. ИИ', ko: '로컬 AI', 'zh-CN': '本地AI', 'zh-TW': '本機AI' },
+  体感AR: { en: 'Motion AR', ru: 'AR', ko: '체감 AR', 'zh-CN': '体感AR', 'zh-TW': '體感AR' },
+  顔認識: { en: 'Face AR', ru: 'AR Лицо', ko: '얼굴 인식', 'zh-CN': '面部AR', 'zh-TW': '臉部AR' },
+  空間AR: { en: 'Spatial AR', ru: 'AR 3D', ko: '공간 AR', 'zh-CN': '空间AR', 'zh-TW': '空間AR' },
+  物理AR: { en: 'Physics AR', ru: 'Физика AR', ko: '물리 AR', 'zh-CN': '物理AR', 'zh-TW': '物理AR' },
+  探索AR: { en: 'Explore AR', ru: 'Поиск AR', ko: '탐색 AR', 'zh-CN': '探索AR', 'zh-TW': '探索AR' },
+  癒やし: { en: 'Relaxing', ru: 'Релакс', ko: '힐링', 'zh-CN': '治愈', 'zh-TW': '療癒' },
+  会話AI: { en: 'Chat AI', ru: 'Чат ИИ', ko: '대화 AI', 'zh-CN': '对话AI', 'zh-TW': '對話AI' },
+  心理戦AI: { en: 'Mind AI', ru: 'ИИ Психо', ko: '심리전 AI', 'zh-CN': '心理战AI', 'zh-TW': '心理戰AI' },
+  思考力: { en: 'Logic', ru: 'Логика', ko: '사고력', 'zh-CN': '逻辑', 'zh-TW': '邏輯' },
+  検定: { en: 'Test', ru: 'Тест', ko: '검정', 'zh-CN': '测验', 'zh-TW': '測驗' },
+  リモート協力: { en: 'Co-op', ru: 'Кооп', ko: '협동', 'zh-CN': '联机合作', 'zh-TW': '連線合作' },
+  リモート対戦: { en: 'Vs Online', ru: 'Онлайн', ko: '온라인 대전', 'zh-CN': '联机对战', 'zh-TW': '連線對戰' },
+};
+
+function getLocalizedBadge(badge: string | undefined): string {
+  if (!badge) return '';
+  const lang = getLang();
+  if (lang === 'ja') return badge;
+  return BADGE_TRANSLATIONS[badge]?.[lang] || badge;
+}
+
 export const Home: Component = () => {
   const [appData, setAppData] = createSignal<AppData>(loadAppData());
   const [searchQuery, setSearchQuery] = createSignal('');
@@ -289,20 +318,22 @@ export const Home: Component = () => {
             <span>{GAMES.length} Web Mini-Games</span>
           </div>
 
-          <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-3.5 leading-[1.15]">
+          <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-3.5 leading-[1.15] text-balance">
             {t('heroTitle')}
           </h1>
 
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto mb-8 leading-relaxed">
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto mb-8 leading-relaxed text-balance">
             {t('heroDesc')}
           </p>
 
           {/* 検索バー */}
           <div class="max-w-lg mx-auto relative mb-7">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 dark:text-slate-500 z-10">
               <SearchIcon size={18} />
             </div>
             <input
+              id="game-search-input"
+              name="game-search"
               type="text"
               value={searchQuery()}
               onInput={(e) => setSearchQuery(e.currentTarget.value)}
@@ -318,7 +349,7 @@ export const Home: Component = () => {
                   setSearchQuery('');
                 }}
                 aria-label="Clear search"
-                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer z-10"
               >
                 <span class="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-bold leading-none">
                   ×
@@ -328,7 +359,7 @@ export const Home: Component = () => {
           </div>
 
           {/* カテゴリタブ */}
-          <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap max-w-3xl mx-auto">
+          <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap max-w-4xl mx-auto">
             <For each={categoryTabs()}>
               {(tab) => (
                 <button
@@ -421,7 +452,7 @@ export const Home: Component = () => {
                       <div class="flex items-center gap-1.5">
                         <Show when={game.badge}>
                           <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
-                            {game.badge}
+                            {getLocalizedBadge(game.badge)}
                           </span>
                         </Show>
                         <button

@@ -10,8 +10,8 @@ export interface Tile {
 }
 
 export const TILE_CONFIG: Record<number, { name: string; bg: string; text: string }> = {
-  2: { name: '2', bg: 'bg-stone-100 text-stone-800 dark:bg-stone-800 dark:text-stone-100 font-extrabold', text: 'text-2xl sm:text-3xl' },
-  4: { name: '4', bg: 'bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-100 font-extrabold', text: 'text-2xl sm:text-3xl' },
+  2: { name: '2', bg: 'bg-stone-100 text-stone-800 border-stone-200 dark:bg-stone-600/90 dark:text-white dark:border-stone-500 font-extrabold', text: 'text-2xl sm:text-4xl' },
+  4: { name: '4', bg: 'bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-800/80 dark:text-amber-50 dark:border-amber-700 font-extrabold', text: 'text-2xl sm:text-4xl' },
   8: { name: '8', bg: 'bg-orange-200 text-orange-950 dark:bg-orange-800 dark:text-orange-100 font-extrabold', text: 'text-2xl sm:text-3xl' },
   16: { name: '16', bg: 'bg-orange-400 text-white font-extrabold shadow-xs', text: 'text-2xl sm:text-3xl' },
   32: { name: '32', bg: 'bg-orange-500 text-white font-extrabold shadow-xs', text: 'text-2xl sm:text-3xl' },

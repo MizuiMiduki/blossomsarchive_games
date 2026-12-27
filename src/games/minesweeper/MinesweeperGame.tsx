@@ -379,8 +379,8 @@ export const MinesweeperGame: Component = () => {
       <div class="w-full max-w-2xl h-full flex flex-col items-center justify-center relative min-h-0 select-none p-2 gap-2">
         {/* ステータスバー */}
         <div class="flex items-center justify-between w-full max-w-md px-4 py-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs text-xs font-mono font-bold">
-          <div class="flex items-center gap-1.5 text-rose-500">
-            <span>🌸 残り茨:</span>
+          <div class="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+            <span>残り茨:</span>
             <strong class="text-sm">{flagsLeft()}</strong>
           </div>
           <button

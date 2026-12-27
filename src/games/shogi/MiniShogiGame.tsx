@@ -731,7 +731,7 @@ export const MiniShogiGame: Component = () => {
         </div>
 
         {/* 5五将棋盤 */}
-        <div class="w-full max-w-[420px] aspect-square bg-[#e6bf83] dark:bg-[#b08850] p-2 sm:p-3 rounded-2xl shadow-xl border-4 border-[#8c5e2d] relative select-none">
+        <div class="w-full max-w-[420px] sm:max-w-[520px] lg:max-w-[580px] max-h-[calc(100dvh-220px)] aspect-square bg-[#e6bf83] dark:bg-[#b08850] p-2 sm:p-3 rounded-2xl shadow-xl border-4 border-[#8c5e2d] relative select-none">
           <div class="grid grid-cols-5 grid-rows-5 gap-0 w-full h-full border border-amber-950/80 bg-[#f7d8a5] dark:bg-[#cca36a]">
             <For each={board()}>
               {(row, rIdx) => (

@@ -394,7 +394,7 @@ export const ReversiGame: Component = () => {
           {/* NPC難易度 & 先手後手 (NPCモード時) */}
           <Show when={playMode() === 'npc'}>
             <div class="flex items-center justify-between p-1.5 bg-white/80 dark:bg-slate-900/80 rounded-2xl border border-rose-100 dark:border-slate-800 text-xs shadow-2xs">
-              <span class="font-bold text-slate-500 pl-1">強さ:</span>
+              <span class="font-bold text-slate-600 dark:text-slate-300 pl-1">強さ:</span>
               <div class="flex items-center gap-1">
                 {(['easy', 'normal', 'hard'] as const).map((diff) => (
                   <button
@@ -581,7 +581,7 @@ export const ReversiGame: Component = () => {
               : 'opacity-70'
           }`}
         >
-          <span class="w-4 h-4 rounded-full bg-slate-950 border border-slate-700 shadow-xs inline-block" />
+          <span class="w-4 h-4 rounded-full bg-slate-950 border border-slate-500 dark:border-slate-400 shadow-xs inline-block" />
           <div class="text-left text-xs">
             <div class="font-bold text-slate-800 dark:text-slate-100">
               {playerColor() === 'black' ? 'あなた' : playMode() === 'p2p' ? '相手(P2P)' : 'NPC'}
@@ -631,7 +631,7 @@ export const ReversiGame: Component = () => {
       </div>
 
       {/* オセロ盤面 (8x8) */}
-      <div class="w-full max-w-[480px] max-h-[calc(100dvh-170px)] aspect-square bg-emerald-800 dark:bg-emerald-950 p-2 sm:p-2.5 rounded-3xl shadow-xl border-4 border-emerald-900/40 select-none">
+      <div class="w-full max-w-[480px] sm:max-w-[560px] lg:max-w-[600px] max-h-[calc(100dvh-270px)] aspect-square bg-emerald-800 dark:bg-emerald-950 p-2 sm:p-2.5 rounded-3xl shadow-xl border-4 border-emerald-900/40 select-none">
         <div class="grid grid-cols-8 grid-rows-8 gap-1 w-full h-full bg-emerald-700/60 dark:bg-emerald-900/60 p-1 rounded-2xl">
           <For each={board()}>
             {(row, rIdx) => (

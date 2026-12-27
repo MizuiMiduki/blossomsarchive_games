@@ -520,7 +520,7 @@ export const BlossomDropGame: Component = () => {
         </div>
       }
     >
-      <div class="w-full max-w-[420px] max-h-full flex flex-col items-center justify-center min-h-0 flex-1">
+      <div class="w-full max-w-[420px] sm:max-w-[500px] lg:max-w-[540px] max-h-full flex flex-col items-center justify-center min-h-0 flex-1">
         {/* 上部ステータスバー: HOLD & NEXT */}
         <div class="flex items-center justify-between gap-2 w-full mb-1.5 shrink-0 px-1">
           {/* HOLDボタン */}

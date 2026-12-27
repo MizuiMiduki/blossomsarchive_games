@@ -186,9 +186,12 @@ export const PetalSolitaireGame: Component = () => {
           {/* 組札 (4スート) */}
           <div class="flex items-center gap-1.5">
             <For each={state().foundations}>
-              {(foundation) => (
-                <div class="w-11 h-16 sm:w-12 sm:h-18 rounded-lg border-2 border-emerald-600/80 bg-emerald-900/40 flex items-center justify-center relative shadow-inner">
-                  <Show when={foundation.length > 0} fallback={<span class="text-emerald-500/40 text-sm">♦</span>}>
+              {(foundation, fIdx) => {
+                const suitPlaceholders = ['♠', '♥', '♦', '♣'];
+                const placeholderColor = () => (fIdx() === 1 || fIdx() === 2 ? 'text-rose-300/60' : 'text-emerald-300/60');
+                return (
+                <div class="w-11 h-16 sm:w-14 sm:h-20 lg:w-16 lg:h-24 rounded-lg border-2 border-emerald-600/80 bg-emerald-900/40 flex items-center justify-center relative shadow-inner">
+                  <Show when={foundation.length > 0} fallback={<span class={`${placeholderColor()} text-lg sm:text-xl font-bold select-none`}>{suitPlaceholders[fIdx() % 4]}</span>}>
                     {(() => {
                       const top = foundation[foundation.length - 1];
                       const info = SUIT_ICONS[top.suit];
@@ -205,7 +208,8 @@ export const PetalSolitaireGame: Component = () => {
                     })()}
                   </Show>
                 </div>
-              )}
+                );
+              }}
             </For>
           </div>
         </div>

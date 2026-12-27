@@ -340,8 +340,10 @@ export const AiCourtroomGame: Component = () => {
             class="flex items-center gap-2 w-full shrink-0"
           >
             <input
+              id="courtroom-defense-input"
+              name="defense-argument"
               type="text"
-              placeholder="検察の主張に対する反論・アリバイ・物証の疑義を入力..."
+              placeholder="反論・アリバイ・物証の疑義を入力..."
               aria-label="検察の主張に対する反論・アリバイ・物証の疑義を入力"
               value={inputText()}
               onInput={(e) => setInputText(e.currentTarget.value)}
@@ -349,12 +351,12 @@ export const AiCourtroomGame: Component = () => {
                 if (typeof window !== 'undefined') window.scrollTo(0, 0);
               }}
               disabled={isThinking()}
-              class="flex-1 p-2 sm:p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-300 dark:border-slate-800 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              class="flex-1 p-2 sm:p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
             />
             <button
               type="submit"
               disabled={isThinking() || !inputText().trim()}
-              class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold text-xs shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
+              class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-60 disabled:bg-amber-700/70 disabled:text-amber-100 text-white font-bold text-xs shadow-sm transition-all active:scale-95 cursor-pointer shrink-0"
             >
               反論する
             </button>

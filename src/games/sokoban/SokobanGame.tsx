@@ -273,7 +273,7 @@ export const SokobanGame: Component = () => {
         </div>
       }
     >
-      <div class="w-full max-w-lg h-full flex flex-col items-center justify-center relative min-h-0 select-none p-2 gap-3">
+      <div class="w-full max-w-lg sm:max-w-2xl lg:max-w-3xl h-full flex flex-col items-center justify-center relative min-h-0 select-none p-2 gap-3">
         {/* ステージクリア通知 */}
         <Show when={isVictory()}>
           <div class="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-5 py-2 rounded-2xl bg-amber-500 text-slate-950 font-black text-sm shadow-xl animate-bounce">

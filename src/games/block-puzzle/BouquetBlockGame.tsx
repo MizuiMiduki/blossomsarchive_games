@@ -294,7 +294,7 @@ export const BouquetBlockGame: Component = () => {
         </div>
       }
     >
-      <div class="flex flex-col items-center gap-2.5 w-full max-w-md select-none touch-none">
+      <div class="flex flex-col items-center gap-2.5 w-full max-w-md sm:max-w-lg lg:max-w-xl select-none touch-none">
         {/* 盤面 (10x10) */}
         <div
           ref={(el) => {
