@@ -6,8 +6,14 @@ const ADSENSE_ID = import.meta.env.VITE_ADSENSE_CLIENT_ID;
 
 let thirdPartyLoaded = false;
 
+export function isThirdPartyLoaded(): boolean {
+  return thirdPartyLoaded;
+}
+
 export function initThirdPartyScripts(initialPath: string = window.location.pathname) {
   if (typeof window === 'undefined') return;
+
+  let fallbackTimerId: number | undefined;
 
   const triggerLoad = () => {
     if (thirdPartyLoaded) return;
@@ -59,6 +65,7 @@ export function initThirdPartyScripts(initialPath: string = window.location.path
   };
 
   const cleanupTriggers = () => {
+    window.clearTimeout(fallbackTimerId);
     window.removeEventListener('pointerdown', triggerLoad);
     window.removeEventListener('touchstart', triggerLoad);
     window.removeEventListener('keydown', triggerLoad);
@@ -71,6 +78,9 @@ export function initThirdPartyScripts(initialPath: string = window.location.path
   window.addEventListener('keydown', triggerLoad, { passive: true, once: true });
   window.addEventListener('wheel', triggerLoad, { passive: true, once: true });
   window.addEventListener('click', triggerLoad, { passive: true, once: true });
+
+  // 操作せずに閲覧して離脱するユーザーの広告表示・計測取りこぼしを防ぐフォールバック
+  fallbackTimerId = window.setTimeout(triggerLoad, 3000);
 }
 
 // ページ遷移（SPAルーティング）時のページビュートラッキング
@@ -83,6 +93,18 @@ export function trackPageView(path: string, title?: string) {
       page_path: path,
       page_title: title || document.title,
     });
+  } catch {
+    // ignore
+  }
+}
+
+// GA4 カスタムイベント送信
+export function trackEvent(eventName: string, params?: Record<string, string | number | boolean>) {
+  if (typeof window === 'undefined' || !GA_ID) return;
+  const win = window as unknown as { gtag?: (...args: unknown[]) => void };
+  if (!win.gtag) return;
+  try {
+    win.gtag('event', eventName, params || {});
   } catch {
     // ignore
   }

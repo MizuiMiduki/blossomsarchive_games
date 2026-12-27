@@ -1,4 +1,4 @@
-import { Component, createSignal, createEffect, onSettled, onCleanup, Show } from 'solid-js';
+import { Component, createSignal, createEffect, onSettled, onCleanup, Show, For, createMemo } from 'solid-js';
 import { Link } from './Link.tsx';
 import AdSense from './AdSense.tsx';
 import type { JSX } from '@solidjs/web';
@@ -18,9 +18,11 @@ import {
   ShareIcon,
 } from './Icons.tsx';
 import { sound } from '../utils/sound.ts';
+import { trackEvent } from '../utils/analytics.ts';
 import { t, getLang, getDefaultInstructions } from '../utils/i18n.ts';
 import { LanguageSelector } from './LanguageSelector.tsx';
 import { getLocalizedGame } from '../utils/gameTranslations.ts';
+import { GAMES } from '../games/registry.ts';
 import {
   loadAppData,
   saveAppData,
@@ -68,8 +70,20 @@ export const GameShell: Component<GameShellProps> = (props) => {
       description: '',
     });
 
+  // 回遊率アップ用: 同カテゴリ優先のおすすめゲーム3件
+  const recommendedGames = createMemo(() => {
+    const current = GAMES.find((g) => g.id === props.id);
+    const sameCat = GAMES.filter((g) => g.id !== props.id && current && g.category === current.category);
+    const others = GAMES.filter((g) => g.id !== props.id && (!current || g.category !== current.category));
+    return [...sameCat, ...others].slice(0, 3);
+  });
+
+  const HELP_AD_SLOT = import.meta.env.VITE_ADSENSE_SLOT_HELP;
+  const GAME_OVER_AD_SLOT = import.meta.env.VITE_ADSENSE_SLOT_GAME_OVER;
+
   const handleShare = async () => {
     sound.playPop(520);
+    trackEvent('share_click', { game_id: props.id, score: props.score ?? 0, is_victory: Boolean(props.isVictory) });
     const gameTitle = localizedMeta().title;
     const title = `${gameTitle} - BlossomsArchive Games`;
     const scoreText = props.score !== undefined ? ` [${t('score')}: ${props.score}]` : '';
@@ -157,6 +171,10 @@ export const GameShell: Component<GameShellProps> = (props) => {
       setIsNewRecord(res.isNewHighScore);
       setStats(getGameStats(props.id));
     }
+    trackEvent(isVictory ? 'game_victory' : 'game_over', {
+      game_id: props.id,
+      score: props.score ?? 0,
+    });
     if (isVictory || isNewRecord()) {
       sound.playVictory();
       confetti({
@@ -177,6 +195,7 @@ export const GameShell: Component<GameShellProps> = (props) => {
   onSettled(() => {
     recordGameStart(props.id);
     setStats(getGameStats(props.id));
+    trackEvent('game_start', { game_id: props.id });
   });
 
   // ビューポート追従 & キーボード押し上げ防止 & クリーンアップ
@@ -415,7 +434,7 @@ export const GameShell: Component<GameShellProps> = (props) => {
                 ));
               })()}
             </ul>
-            <AdSense class="my-3 min-h-[100px]" />
+            <AdSense slot={HELP_AD_SLOT} eager class="my-3 min-h-[100px]" />
             <button
               onClick={() => {
                 sound.playPop(480);
@@ -510,8 +529,41 @@ export const GameShell: Component<GameShellProps> = (props) => {
               </Link>
             </div>
 
+            {/* 回遊率向上: おすすめゲーム */}
+            <Show when={recommendedGames().length > 0}>
+              <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-left">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 text-center">
+                  {getLang() === 'ja' ? '次におすすめのゲーム' : 'Try Next'}
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <For each={recommendedGames()}>
+                    {(rec) => {
+                      const RecIcon = rec.icon;
+                      return (
+                        <Link
+                          href={`/game/${rec.id}`}
+                          onClick={() => {
+                            sound.playPop(500);
+                            trackEvent('recommended_game_click', { from_game: props.id, to_game: rec.id });
+                          }}
+                          class="flex flex-col items-center gap-1 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 transition-all active:scale-95 text-center"
+                        >
+                          <div class={`w-9 h-9 rounded-xl ${rec.color} flex items-center justify-center shadow-2xs`}>
+                            <RecIcon size={18} />
+                          </div>
+                          <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 leading-tight line-clamp-1">
+                            {getLocalizedGame(rec.id, rec).title}
+                          </span>
+                        </Link>
+                      );
+                    }}
+                  </For>
+                </div>
+              </div>
+            </Show>
+
             {/* ゲーム終了時 AdSense 広告 */}
-            <AdSense class="mt-4 min-h-[120px]" />
+            <AdSense slot={GAME_OVER_AD_SLOT} eager class="mt-4 min-h-[120px]" />
           </div>
         </div>
       </Show>

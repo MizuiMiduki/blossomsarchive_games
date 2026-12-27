@@ -34,6 +34,10 @@ import {
   mergeIncomingData,
 } from '../utils/sync.ts';
 import AdSense from '../components/AdSense.tsx';
+import { trackEvent } from '../utils/analytics.ts';
+
+const HOME_TOP_AD_SLOT = import.meta.env.VITE_ADSENSE_SLOT_HOME_TOP;
+const HOME_BOTTOM_AD_SLOT = import.meta.env.VITE_ADSENSE_SLOT_HOME_BOTTOM;
 
 const BADGE_TRANSLATIONS: Record<string, Record<string, string>> = {
   人気: { en: 'Popular', ru: 'Популярное', ko: '인기', 'zh-CN': '热门', 'zh-TW': '熱門' },
@@ -168,8 +172,10 @@ export const Home: Component = () => {
     e.preventDefault();
     e.stopPropagation();
     sound.playPop(520);
+    const wasFav = appData().favorites.includes(gameId);
     toggleFavorite(gameId);
     setAppData(loadAppData());
+    trackEvent('favorite_toggle', { game_id: gameId, action: wasFav ? 'remove' : 'add' });
   };
 
   // フィルタリング処理
@@ -381,7 +387,7 @@ export const Home: Component = () => {
         </section>
 
         {/* ヒーロー直下 AdSense 広告エリア */}
-        <AdSense class="my-6" />
+        <AdSense slot={HOME_TOP_AD_SLOT} class="my-6" />
 
         {/* 検索・フィルタ結果件数バー */}
         <Show when={searchQuery().trim().length > 0 || selectedCategory() !== 'all'}>
@@ -517,7 +523,7 @@ export const Home: Component = () => {
         </section>
 
         {/* AdSense 広告エリア */}
-        <AdSense class="mt-10" />
+        <AdSense slot={HOME_BOTTOM_AD_SLOT} class="mt-10" />
       </main>
 
       {/* 端末同期 & データ管理モーダル */}
