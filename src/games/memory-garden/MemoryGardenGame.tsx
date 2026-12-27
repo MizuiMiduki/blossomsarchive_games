@@ -197,12 +197,10 @@ export const MemoryGardenGame: Component = () => {
 
       {/* カードグリッド */}
       <div
-        class={`grid gap-2 sm:gap-2.5 p-2.5 sm:p-3.5 bg-slate-200/50 dark:bg-slate-900/60 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-lg sm:max-w-2xl lg:max-w-3xl max-h-[calc(100dvh-160px)] w-full ${
+        class={`grid gap-2 sm:gap-2.5 p-2.5 sm:p-3.5 bg-slate-200/50 dark:bg-slate-900/60 rounded-3xl border border-slate-200 dark:border-slate-800 w-full ${
           difficulty() === 'easy'
-            ? 'grid-cols-3'
-            : difficulty() === 'normal'
-            ? 'grid-cols-4'
-            : 'grid-cols-4'
+            ? 'grid-cols-3 max-w-[400px]'
+            : 'grid-cols-4 max-w-[520px]'
         }`}
       >
         <For each={cards()}>
@@ -214,7 +212,7 @@ export const MemoryGardenGame: Component = () => {
             return (
               <button
                 onClick={() => handleCardClick(index())}
-                class={`aspect-[3/4] rounded-xl flex flex-col items-center justify-between p-1.5 transition-all duration-200 transform select-none shadow-2xs border ${
+                class={`aspect-square rounded-xl flex flex-col items-center justify-between p-1.5 transition-all duration-200 transform select-none shadow-2xs border ${
                   isOpen()
                     ? 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 scale-100 shadow-xs'
                     : 'bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 border-slate-700 dark:border-slate-600 hover:scale-102 active:scale-95 shadow-xs cursor-pointer'

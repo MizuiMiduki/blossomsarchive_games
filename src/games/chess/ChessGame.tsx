@@ -383,7 +383,7 @@ export const ChessGame: Component = () => {
         </div>
       }
     >
-      <div class="flex flex-col items-center gap-2 w-full max-w-lg sm:max-w-xl lg:max-w-2xl">
+      <div class="flex flex-col items-center gap-2 w-full max-w-lg sm:max-w-xl lg:max-w-[580px]">
         {/* P2P 接続パネル */}
         <Show when={playMode() === 'p2p' && p2pStatus() !== 'connected'}>
           <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-emerald-500/30 text-xs animate-in fade-in">
@@ -535,7 +535,7 @@ export const ChessGame: Component = () => {
         </div>
 
         {/* チェス盤 (8x8) */}
-        <div class="w-full aspect-square p-2 bg-stone-700 dark:bg-stone-900 rounded-3xl shadow-xl border-4 border-stone-800 select-none">
+        <div class="w-full max-h-[calc(100dvh-240px)] aspect-square p-2 bg-stone-700 dark:bg-stone-900 rounded-3xl shadow-xl border-4 border-stone-800 select-none">
           <div class="grid grid-cols-8 grid-rows-8 gap-0 w-full h-full border border-stone-900">
             <For each={board()}>
               {(row, rIdx) => (

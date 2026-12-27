@@ -588,7 +588,7 @@ export const StandardShogiGame: Component = () => {
         </div>
       }
     >
-      <div class="flex flex-col items-center gap-1.5 w-full max-w-lg sm:max-w-xl lg:max-w-2xl">
+      <div class="flex flex-col items-center gap-1.5 w-full max-w-lg sm:max-w-[540px]">
         {/* P2P 接続パネル */}
         <Show when={playMode() === 'p2p' && p2pStatus() !== 'connected'}>
           <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-emerald-500/30 text-xs animate-in fade-in">
@@ -758,7 +758,7 @@ export const StandardShogiGame: Component = () => {
         </div>
 
         {/* 本将棋盤 (9×9) */}
-        <div class="w-full aspect-square bg-[#e6bf83] dark:bg-[#b08850] p-1.5 sm:p-2.5 rounded-2xl shadow-xl border-4 border-[#8c5e2d] relative select-none">
+        <div class="w-full max-h-[calc(100dvh-260px)] aspect-square bg-[#e6bf83] dark:bg-[#b08850] p-1.5 sm:p-2.5 rounded-2xl shadow-xl border-4 border-[#8c5e2d] relative select-none">
           <div class="grid grid-cols-9 grid-rows-9 gap-0 w-full h-full border border-amber-950/80 bg-[#f7d8a5] dark:bg-[#cca36a]">
             <For each={board()}>
               {(row, rIdx) => (

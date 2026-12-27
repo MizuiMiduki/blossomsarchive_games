@@ -294,13 +294,13 @@ export const BouquetBlockGame: Component = () => {
         </div>
       }
     >
-      <div class="flex flex-col items-center gap-2.5 w-full max-w-md sm:max-w-lg lg:max-w-xl select-none touch-none">
+      <div class="flex flex-col items-center gap-2.5 w-full max-w-md sm:max-w-[500px] lg:max-w-[520px] select-none touch-none">
         {/* 盤面 (10x10) */}
         <div
           ref={(el) => {
             gridContainerRef = el;
           }}
-          class="w-full aspect-square p-2 bg-slate-800 dark:bg-slate-900 rounded-3xl shadow-2xl border-4 border-slate-700 relative overflow-hidden"
+          class="w-full max-h-[calc(100dvh-225px)] aspect-square p-2 bg-slate-800 dark:bg-slate-900 rounded-3xl shadow-2xl border-4 border-slate-700 relative overflow-hidden"
           onPointerLeave={() => {
             if (!isDragging()) setHoverPos(null);
           }}

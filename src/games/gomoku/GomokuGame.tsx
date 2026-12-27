@@ -345,7 +345,7 @@ export const GomokuGame: Component = () => {
         </div>
       }
     >
-      <div class="flex flex-col items-center gap-2 w-full max-w-lg sm:max-w-xl lg:max-w-2xl">
+      <div class="flex flex-col items-center gap-2 w-full max-w-lg sm:max-w-xl lg:max-w-[590px]">
         {/* P2P 接続パネル */}
         <Show when={playMode() === 'p2p' && p2pStatus() !== 'connected'}>
           <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-emerald-500/30 text-xs animate-in fade-in">
@@ -491,7 +491,7 @@ export const GomokuGame: Component = () => {
         </div>
 
         {/* 碁盤 (13x13) */}
-        <div class="w-full aspect-square bg-amber-100 dark:bg-amber-950/80 p-2 sm:p-2.5 rounded-3xl shadow-xl border-4 border-amber-300/60 dark:border-amber-900/60 select-none">
+        <div class="w-full max-h-[calc(100dvh-235px)] aspect-square bg-amber-100 dark:bg-amber-950/80 p-2 sm:p-2.5 rounded-3xl shadow-xl border-4 border-amber-300/60 dark:border-amber-900/60 select-none">
           <div class="grid grid-cols-13 grid-rows-13 gap-0 w-full h-full border border-amber-800/40 dark:border-amber-700/40 relative">
             <For each={board()}>
               {(row, rIdx) => (
