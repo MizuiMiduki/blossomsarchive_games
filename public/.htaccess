@@ -61,6 +61,14 @@
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 
+    # SSL証明書更新等の .well-known/ は許可
+    RewriteRule ^\.well-known/ - [L]
+
+    # セキュリティ & ボットノイズ防止: ドットファイル・設定ファイル・WordPress/PHP等の探索パスは即404
+    RewriteRule (^|/)\. - [R=404,L]
+    RewriteRule ^(wp-content|wp-includes|wp-admin|wp-json|xmlrpc\.php|wp-login\.php|wp-config) - [NC,R=404,L]
+    RewriteRule \.(php|phtml|sql|bak|old|orig|save|swp|log|ini|conf|ya?ml|sh|env)$ - [NC,R=404,L]
+
     # 末尾スラッシュなしの既存ディレクトリはHTTPSの末尾スラッシュありへ301リダイレクト（URL正規化）
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteCond %{REQUEST_URI} !/$
