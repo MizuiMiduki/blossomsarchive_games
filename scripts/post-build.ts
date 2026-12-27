@@ -51,26 +51,49 @@ const registryContent = fs.readFileSync(path.resolve('src/games/registry.ts'), '
 const idMatches = [...registryContent.matchAll(/id:\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
 const gameIds = [...new Set(idMatches)];
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function toRoutePath(routePath: string): string {
+  if (!routePath || routePath === '/') return '/';
+  const normalized = routePath.startsWith('/') ? routePath : `/${routePath}`;
+  return normalized.endsWith('/') ? normalized : `${normalized}/`;
+}
+
+function toAbsoluteUrl(routePath: string): string {
+  return `${SITE_URL}${toRoutePath(routePath)}`;
+}
+
 interface PageMetaOptions {
   lang: SupportedLang;
   title: string;
   description: string;
-  canonicalPath: string; // e.g. '/', '/en', '/game/blossom-life', '/en/game/blossom-life'
-  baseRoute: string;     // e.g. '/', '/game/blossom-life' (言語プレフィックスなし)
+  canonicalPath: string; // e.g. '/', '/en/', '/game/blossom-life/', '/en/game/blossom-life/'
+  baseRoute: string;     // e.g. '/', '/game/blossom-life/' (言語プレフィックスなし)
+  fallbackHtml: string;
 }
 
 function buildLocalizedHtml(rawHtml: string, options: PageMetaOptions): string {
   const htmlLang =
     options.lang === 'zh-CN' ? 'zh-Hans' : options.lang === 'zh-TW' ? 'zh-Hant' : options.lang;
 
+  const escapedTitle = escapeHtml(options.title);
+  const escapedDesc = escapeHtml(options.description);
+
   const hreflangLinks = LANG_OPTIONS.map((opt) => {
     const prefix = opt.code === 'ja' ? '' : `/${opt.code}`;
-    const targetUrl = `${SITE_URL}${prefix}${options.baseRoute === '/' ? '' : options.baseRoute}` || `${SITE_URL}/`;
+    const route = options.baseRoute === '/' ? `${prefix}/` : `${prefix}${toRoutePath(options.baseRoute)}`;
+    const targetUrl = toAbsoluteUrl(route);
     return `    <link rel="alternate" hreflang="${opt.code}" href="${targetUrl}" />`;
   }).join('\n');
 
-  const xDefaultUrl = `${SITE_URL}${options.baseRoute === '/' ? '/' : options.baseRoute}`;
-  const canonicalUrl = `${SITE_URL}${options.canonicalPath === '/' ? '/' : options.canonicalPath}`;
+  const xDefaultUrl = toAbsoluteUrl(options.baseRoute);
+  const canonicalUrl = toAbsoluteUrl(options.canonicalPath);
 
   const headInjections = `
     <link rel="canonical" href="${canonicalUrl}" />
@@ -84,13 +107,13 @@ ${hreflangLinks}
   html = html.replace(/<html(\s+[^>]*?)?lang="[^"]*"/i, `<html$1lang="${htmlLang}"`);
 
   // 2. title
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${options.title}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapedTitle}</title>`);
 
   // 3. meta description
   if (html.includes('<meta name="description"')) {
     html = html.replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="description" content="${options.description}" />`
+      `<meta name="description" content="${escapedDesc}" />`
     );
   }
 
@@ -98,7 +121,7 @@ ${hreflangLinks}
   if (html.includes('<meta property="og:title"')) {
     html = html.replace(
       /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:title" content="${options.title}" />`
+      `<meta property="og:title" content="${escapedTitle}" />`
     );
   }
 
@@ -106,12 +129,15 @@ ${hreflangLinks}
   if (html.includes('<meta property="og:description"')) {
     html = html.replace(
       /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:description" content="${options.description}" />`
+      `<meta property="og:description" content="${escapedDesc}" />`
     );
   }
 
   // 6. canonical & alternate hreflangs
   html = html.replace('</head>', headInjections);
+
+  // 7. JS実行前クローラー向けの軽量静的フォールバックコンテンツ
+  html = html.replace('<div id="root"></div>', `<div id="root">${options.fallbackHtml}</div>`);
 
   return html;
 }
@@ -133,8 +159,24 @@ for (const opt of LANG_OPTIONS) {
   const lang = opt.code;
   const meta = HOME_METAS[lang];
   const isDefault = lang === 'ja';
-  const canonicalPath = isDefault ? '/' : `/${lang}`;
+  const prefix = isDefault ? '' : `/${lang}`;
+  const canonicalPath = isDefault ? '/' : `/${lang}/`;
   const outDir = isDefault ? distDir : path.join(distDir, lang);
+
+  const gameLinksHtml = gameIds
+    .map((id) => {
+      const trans = GAME_TRANSLATIONS[id]?.[lang] || GAME_TRANSLATIONS[id]?.ja;
+      const label = escapeHtml(trans?.title || id);
+      return `<li><a href="${prefix}/game/${id}/">${label}</a></li>`;
+    })
+    .join('');
+
+  const langLinksHtml = LANG_OPTIONS.map((l) => {
+    const lp = l.code === 'ja' ? '/' : `/${l.code}/`;
+    return `<a href="${lp}" hreflang="${l.code}">${escapeHtml(l.nativeLabel)}</a>`;
+  }).join(' ');
+
+  const homeFallbackHtml = `<main class="max-w-4xl mx-auto p-6"><h1>${escapeHtml(meta.title)}</h1><p>${escapeHtml(meta.description)}</p><nav aria-label="Languages">${langLinksHtml}</nav><ul>${gameLinksHtml}</ul></main>`;
 
   fs.mkdirSync(outDir, { recursive: true });
   const html = buildLocalizedHtml(templateHtml, {
@@ -143,12 +185,13 @@ for (const opt of LANG_OPTIONS) {
     description: meta.description,
     canonicalPath,
     baseRoute: '/',
+    fallbackHtml: homeFallbackHtml,
   });
 
   fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
 
   sitemapEntries.push({
-    loc: `${SITE_URL}${canonicalPath === '/' ? '/' : canonicalPath}`,
+    loc: toAbsoluteUrl(canonicalPath),
     baseRoute: '/',
     changefreq: 'daily',
     priority: isDefault ? '1.0' : '0.9',
@@ -171,9 +214,17 @@ for (const id of gameIds) {
     const pageTitle = `${gameTitle}${gameSub} | BlossomsArchive Games`;
     const pageDesc = localized?.description || HOME_METAS[lang].description;
 
-    const baseRoute = `/game/${id}`;
+    const baseRoute = `/game/${id}/`;
     const canonicalPath = isDefault ? baseRoute : `/${lang}${baseRoute}`;
+    const homePath = isDefault ? '/' : `/${lang}/`;
     const outDir = isDefault ? path.join(distDir, 'game', id) : path.join(distDir, lang, 'game', id);
+
+    const altLinksHtml = LANG_OPTIONS.map((l) => {
+      const lp = l.code === 'ja' ? baseRoute : `/${l.code}${baseRoute}`;
+      return `<a href="${lp}" hreflang="${l.code}">${escapeHtml(l.nativeLabel)}</a>`;
+    }).join(' ');
+
+    const gameFallbackHtml = `<main class="max-w-3xl mx-auto p-6"><h1>${escapeHtml(gameTitle + gameSub)}</h1><p>${escapeHtml(pageDesc)}</p><p><a href="${homePath}">${escapeHtml(HOME_METAS[lang].title)}</a></p><nav aria-label="Languages">${altLinksHtml}</nav></main>`;
 
     fs.mkdirSync(outDir, { recursive: true });
     const html = buildLocalizedHtml(templateHtml, {
@@ -182,12 +233,13 @@ for (const id of gameIds) {
       description: pageDesc,
       canonicalPath,
       baseRoute,
+      fallbackHtml: gameFallbackHtml,
     });
 
     fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
 
     sitemapEntries.push({
-      loc: `${SITE_URL}${canonicalPath}`,
+      loc: toAbsoluteUrl(canonicalPath),
       baseRoute,
       changefreq: 'weekly',
       priority: isDefault ? '0.8' : '0.7',
@@ -203,10 +255,11 @@ const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${sitemapEntries
   .map((entry) => {
-    const xDefaultUrl = `${SITE_URL}${entry.baseRoute === '/' ? '/' : entry.baseRoute}`;
+    const xDefaultUrl = toAbsoluteUrl(entry.baseRoute);
     const alternates = LANG_OPTIONS.map((opt) => {
       const prefix = opt.code === 'ja' ? '' : `/${opt.code}`;
-      const url = `${SITE_URL}${prefix}${entry.baseRoute === '/' ? '' : entry.baseRoute}` || `${SITE_URL}/`;
+      const route = entry.baseRoute === '/' ? `${prefix}/` : `${prefix}${toRoutePath(entry.baseRoute)}`;
+      const url = toAbsoluteUrl(route);
       return `    <xhtml:link rel="alternate" hreflang="${opt.code}" href="${url}" />`;
     }).join('\n');
 

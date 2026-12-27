@@ -22,9 +22,9 @@ export const LanguageSelector: Component<{ class?: string }> = (props) => {
 
       let newPath = '/';
       if (code === 'ja') {
-        newPath = restSegments.length > 0 ? `/${restSegments.join('/')}` : '/';
+        newPath = restSegments.length > 0 ? `/${restSegments.join('/')}/` : '/';
       } else {
-        newPath = restSegments.length > 0 ? `/${code}/${restSegments.join('/')}` : `/${code}`;
+        newPath = restSegments.length > 0 ? `/${code}/${restSegments.join('/')}/` : `/${code}/`;
       }
 
       const targetUrl = newPath + window.location.search;

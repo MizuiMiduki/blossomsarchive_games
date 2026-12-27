@@ -13,13 +13,24 @@ export const Link: Component<LinkProps> = (props) => {
   const getLocalizedHref = () => {
     const lang = getLang();
     const href = props.href;
-    if (!href.startsWith('/') || href.startsWith('//') || lang === 'ja') {
+    if (!href.startsWith('/') || href.startsWith('//')) {
       return href;
     }
-    if (href.startsWith(`/${lang}/`) || href === `/${lang}`) {
-      return href;
+
+    const match = href.match(/^([^?#]*)(.*)$/);
+    const rawPath = match ? match[1] : href;
+    const suffix = match ? match[2] : '';
+
+    let localizedPath = rawPath;
+    if (lang !== 'ja' && !rawPath.startsWith(`/${lang}/`) && rawPath !== `/${lang}`) {
+      localizedPath = rawPath === '/' ? `/${lang}/` : `/${lang}${rawPath}`;
     }
-    return href === '/' ? `/${lang}` : `/${lang}${href}`;
+
+    if (localizedPath !== '/' && !localizedPath.endsWith('/') && !/\.[a-zA-Z0-9]+$/.test(localizedPath)) {
+      localizedPath += '/';
+    }
+
+    return `${localizedPath}${suffix}`;
   };
 
   const handleClick = (e: MouseEvent) => {

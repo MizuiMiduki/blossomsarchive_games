@@ -52,9 +52,14 @@
     DirectorySlash Off
 </IfModule>
 
-# SPAのルーティング対応：存在しないファイル・ディレクトリへのアクセスをindex.htmlにフォールバック
+# SPAのルーティング対応 & 末尾スラッシュ正規化
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # 末尾スラッシュなしの既存ディレクトリはHTTPSの末尾スラッシュありへ301リダイレクト（URL正規化）
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1/ [R=301,L]
 
     # 実際に存在するファイル・ディレクトリへのリクエストはそのまま通す
     RewriteCond %{REQUEST_FILENAME} -f [OR]

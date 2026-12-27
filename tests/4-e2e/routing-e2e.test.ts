@@ -48,9 +48,17 @@ export async function runRoutingE2eTests(): Promise<TestContext> {
   // 4. HTML メタデータの E2E 整合性検証
   const sampleEnGameHtml = fs.readFileSync(path.join(distDir, 'en', 'game', 'blossom-life', 'index.html'), 'utf8');
   ctx.assert(sampleEnGameHtml.includes('lang="en"'), 'English static page contains lang="en" attribute');
-  ctx.assert(sampleEnGameHtml.includes('href="https://games.blossomsarchive.com/en/game/blossom-life"'), 'English static page has correct canonical URL');
+  ctx.assert(sampleEnGameHtml.includes('href="https://games.blossomsarchive.com/en/game/blossom-life/"'), 'English static page has correct canonical URL with trailing slash');
   ctx.assert(sampleEnGameHtml.includes('hreflang="ja"'), 'English static page has alternate hreflang links');
   ctx.assert(sampleEnGameHtml.includes('hreflang="x-default"'), 'English static page includes x-default fallback');
+
+  const jaHomeHtml = fs.readFileSync(indexHtml, 'utf8');
+  ctx.assert(jaHomeHtml.includes('hreflang="ja" href="https://games.blossomsarchive.com/"'), 'Japanese home hreflang includes trailing slash');
+
+  const sitemapXml = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
+  const sitemapLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const nonTrailingLocs = sitemapLocs.filter((loc) => !loc.endsWith('/'));
+  ctx.assertEqual(nonTrailingLocs.length, 0, 'All sitemap.xml <loc> URLs end with a trailing slash');
 
   return ctx;
 }
