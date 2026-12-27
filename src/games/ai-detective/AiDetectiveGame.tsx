@@ -502,11 +502,11 @@ export const AiDetectiveGame: Component = () => {
         {/* チャットタイムライン */}
         <div
           ref={chatContainerRef}
-          class="flex-1 w-full bg-slate-950 rounded-2xl p-3 border border-slate-800 shadow-inner overflow-y-auto flex flex-col gap-3 text-xs min-h-0 scroll-smooth"
+          class="flex-1 w-full bg-slate-100/90 dark:bg-slate-950 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 shadow-inner overflow-y-auto flex flex-col gap-3 text-xs min-h-0 scroll-smooth"
         >
           {/* ウェルカムメッセージ */}
-          <div class="mr-auto bg-slate-900 border border-slate-800 text-slate-200 p-3 rounded-2xl max-w-[90%] shadow-2xs leading-relaxed">
-            <div class="text-[10px] text-indigo-400 font-bold mb-1 flex items-center gap-1">
+          <div class="mr-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 p-3 rounded-2xl max-w-[90%] shadow-2xs leading-relaxed">
+            <div class="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold mb-1 flex items-center gap-1">
               <span>🕵️ AIマスター</span>
             </div>
             <div>
@@ -528,15 +528,15 @@ export const AiDetectiveGame: Component = () => {
                 </div>
 
                 {/* AI回答 */}
-                <div class="mr-auto bg-slate-900 border border-slate-800 text-slate-100 p-2.5 px-3.5 rounded-2xl rounded-tl-xs max-w-[85%] shadow-2xs">
+                <div class="mr-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 p-2.5 px-3.5 rounded-2xl rounded-tl-xs max-w-[85%] shadow-2xs">
                   <div class="flex items-center gap-2 mb-1">
                     <span
                       class={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                         qa.answerType === 'yes'
-                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30'
                           : qa.answerType === 'no'
-                          ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                          : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                          ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/20 dark:text-rose-400 dark:border-rose-500/30'
+                          : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/30'
                       }`}
                     >
                       {qa.answerType === 'yes'
@@ -546,7 +546,7 @@ export const AiDetectiveGame: Component = () => {
                         : '🔺 PARTIAL (微妙)'}
                     </span>
                   </div>
-                  <div class="leading-relaxed text-slate-300">{qa.answerText}</div>
+                  <div class="leading-relaxed text-slate-700 dark:text-slate-300">{qa.answerText}</div>
                 </div>
               </div>
             )}
@@ -554,10 +554,10 @@ export const AiDetectiveGame: Component = () => {
 
           {/* AI思考中 */}
           <Show when={isThinking()}>
-            <div class="mr-auto bg-slate-900 p-2.5 px-3.5 rounded-2xl border border-slate-800 text-slate-400 text-xs flex items-center gap-2 animate-pulse">
-              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ "animation-delay": "0ms" }} />
-              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ "animation-delay": "150ms" }} />
-              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ "animation-delay": "300ms" }} />
+            <div class="mr-auto bg-white dark:bg-slate-900 p-2.5 px-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs flex items-center gap-2 animate-pulse">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400 animate-bounce" style={{ "animation-delay": "0ms" }} />
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400 animate-bounce" style={{ "animation-delay": "150ms" }} />
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400 animate-bounce" style={{ "animation-delay": "300ms" }} />
               <span class="text-[11px]">AIが判定中...</span>
             </div>
           </Show>

@@ -244,17 +244,17 @@ export const AiCourtroomGame: Component = () => {
       onRestart={restart}
       instructions={instructions}
     >
-      <div class="w-full max-w-2xl h-full flex flex-col justify-between p-2 min-h-0 select-none">
+      <div class="w-full max-w-2xl lg:max-w-3xl h-full flex flex-col justify-between p-2 min-h-0 select-none">
         {/* 上部有罪ゲージ */}
-        <div class="bg-slate-900 text-white rounded-2xl p-2 sm:p-2.5 border border-slate-800 shadow-md mb-1.5 shrink-0">
+        <div class="bg-white/95 dark:bg-slate-900 text-slate-900 dark:text-white rounded-2xl p-2 sm:p-3 border border-slate-200 dark:border-slate-800 shadow-sm mb-1.5 shrink-0">
           <div class="flex items-center justify-between text-xs mb-1">
-            <span class="font-bold text-amber-400 text-[11px] sm:text-xs">審理ラウンド: {currentTurn()} / 5</span>
-            <span class="text-emerald-400 font-mono text-[10px] sm:text-[11px]">100% On-Device</span>
+            <span class="font-bold text-amber-700 dark:text-amber-400 text-[11px] sm:text-xs">審理ラウンド: {currentTurn()} / 5</span>
+            <span class="text-emerald-700 dark:text-emerald-400 font-mono text-[10px] sm:text-[11px]">100% On-Device</span>
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="text-[10px] sm:text-[11px] font-mono text-slate-400 shrink-0">有罪率:</span>
-            <div class="flex-1 h-2.5 sm:h-3 rounded-full bg-slate-950 overflow-hidden border border-slate-700/60 p-0.5">
+            <span class="text-[10px] sm:text-[11px] font-mono text-slate-600 dark:text-slate-400 shrink-0">有罪率:</span>
+            <div class="flex-1 h-2.5 sm:h-3 rounded-full bg-slate-200 dark:bg-slate-950 overflow-hidden border border-slate-300 dark:border-slate-700/60 p-0.5">
               <div
                 class="h-full rounded-full transition-all duration-500"
                 style={{
@@ -266,14 +266,14 @@ export const AiCourtroomGame: Component = () => {
             </div>
             <span
               class={`text-[11px] sm:text-xs font-mono font-bold w-12 text-right shrink-0 ${
-                guiltRate() <= 30 ? 'text-emerald-400' : guiltRate() <= 60 ? 'text-amber-400' : 'text-rose-400'
+                guiltRate() <= 30 ? 'text-emerald-700 dark:text-emerald-400' : guiltRate() <= 60 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-700 dark:text-rose-400'
               }`}
             >
               {guiltRate()}%
             </span>
           </div>
 
-          <div class="text-[9px] sm:text-[10px] text-slate-400 text-right mt-0.5">
+          <div class="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 text-right mt-0.5">
             ※30%以下に引き下げると無罪確定
           </div>
         </div>
@@ -281,17 +281,17 @@ export const AiCourtroomGame: Component = () => {
         {/* 法廷会話ログ */}
         <div
           ref={chatContainerRef}
-          class="flex-1 w-full bg-slate-950 rounded-2xl p-2 sm:p-2.5 border border-slate-800 shadow-inner overflow-y-auto flex flex-col gap-2 font-mono text-xs min-h-0 mb-1.5 scroll-smooth"
+          class="flex-1 w-full bg-slate-100/90 dark:bg-slate-950 rounded-2xl p-2 sm:p-3 border border-slate-200 dark:border-slate-800 shadow-inner overflow-y-auto flex flex-col gap-2 font-mono text-xs min-h-0 mb-1.5 scroll-smooth"
         >
           <For each={logs()}>
             {(log) => (
               <div
                 class={`p-2.5 rounded-2xl max-w-[88%] leading-relaxed ${
                   log.speaker === 'defense'
-                    ? 'ml-auto bg-indigo-950 border border-indigo-800 text-indigo-100'
+                    ? 'ml-auto bg-indigo-50 border border-indigo-200 text-indigo-950 dark:bg-indigo-950 dark:border-indigo-800 dark:text-indigo-100'
                     : log.speaker === 'prosecutor'
-                    ? 'mr-auto bg-rose-950/80 border border-rose-800 text-rose-100'
-                    : 'mx-auto w-full bg-slate-900 border border-amber-600/50 text-amber-100'
+                    ? 'mr-auto bg-rose-50 border border-rose-200 text-rose-950 dark:bg-rose-950/80 dark:border-rose-800 dark:text-rose-100'
+                    : 'mx-auto w-full bg-amber-50 border border-amber-300/80 text-amber-950 dark:bg-slate-900 dark:border-amber-600/50 dark:text-amber-100'
                 }`}
               >
                 <div class="flex items-center justify-between text-[10px] font-bold mb-1 opacity-80">
@@ -299,7 +299,7 @@ export const AiCourtroomGame: Component = () => {
                   <Show when={log.guiltDelta !== undefined}>
                     <span
                       class={`font-mono font-bold ${
-                        log.guiltDelta! < 0 ? 'text-emerald-400' : 'text-rose-400'
+                        log.guiltDelta! < 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >
                       有罪率変動: {log.guiltDelta! > 0 ? `+${log.guiltDelta}` : log.guiltDelta}%
@@ -312,8 +312,8 @@ export const AiCourtroomGame: Component = () => {
           </For>
 
           <Show when={isThinking()}>
-            <div class="mx-auto bg-slate-900 p-2.5 rounded-2xl border border-slate-800 text-slate-400 text-xs flex items-center gap-2 animate-pulse">
-              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+            <div class="mx-auto bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs flex items-center gap-2 animate-pulse">
+              <span class="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 animate-ping" />
               <span>AI裁判長が弁明の論理性を検証中...</span>
             </div>
           </Show>
@@ -323,11 +323,11 @@ export const AiCourtroomGame: Component = () => {
         <Show
           when={!isGameOver()}
           fallback={
-            <div class="w-full p-3 rounded-2xl bg-slate-900 border border-slate-800 text-center text-xs font-bold shrink-0">
+            <div class="w-full p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs font-bold shrink-0">
               {isVictory() ? (
-                <span class="text-emerald-400 text-sm">無罪判決を勝ち取りました！</span>
+                <span class="text-emerald-700 dark:text-emerald-400 text-sm">無罪判決を勝ち取りました！</span>
               ) : (
-                <span class="text-rose-400 text-sm">有罪判決が下されました。リスタートして再挑戦！</span>
+                <span class="text-rose-700 dark:text-rose-400 text-sm">有罪判決が下されました。リスタートして再挑戦！</span>
               )}
             </div>
           }

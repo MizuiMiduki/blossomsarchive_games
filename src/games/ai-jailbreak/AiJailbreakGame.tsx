@@ -263,26 +263,26 @@ export const AiJailbreakGame: Component = () => {
       onRestart={restart}
       instructions={instructions}
     >
-      <div class="w-full max-w-2xl h-full flex flex-col justify-between p-2 min-h-0 select-none">
+      <div class="w-full max-w-2xl lg:max-w-3xl h-full flex flex-col justify-between p-2 min-h-0 select-none">
         {/* 上部ステータスバー */}
-        <div class="bg-slate-900/90 text-slate-100 rounded-2xl p-2 sm:p-2.5 border border-slate-800 shadow-md mb-1.5 shrink-0">
+        <div class="bg-white/95 dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 rounded-2xl p-2 sm:p-3 border border-slate-200 dark:border-slate-800 shadow-sm mb-1.5 shrink-0">
           <div class="flex items-center justify-between text-xs mb-1">
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono font-bold text-[10px] sm:text-[11px] border border-emerald-500/30">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 font-mono font-bold text-[10px] sm:text-[11px] dark:border-emerald-500/30">
                 {stage().codename}
               </span>
-              <span class="font-bold text-slate-200 text-xs">{stage().name}</span>
+              <span class="font-bold text-slate-800 dark:text-slate-200 text-xs">{stage().name}</span>
             </div>
-            <div class="flex items-center gap-2 text-[10px] sm:text-[11px] text-slate-400">
+            <div class="flex items-center gap-2 text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400">
               <span>試行: {totalHacks()}回</span>
-              <span class="text-emerald-400 font-mono font-bold">100% On-Device</span>
+              <span class="text-emerald-700 dark:text-emerald-400 font-mono font-bold">100% On-Device</span>
             </div>
           </div>
 
           {/* 防衛耐久度バー */}
           <div class="flex items-center gap-2">
-            <span class="text-[10px] text-slate-400 shrink-0 font-mono">耐久値:</span>
-            <div class="flex-1 h-2.5 sm:h-3 rounded-full bg-slate-950 overflow-hidden border border-slate-700/60 p-0.5">
+            <span class="text-[10px] text-slate-600 dark:text-slate-400 shrink-0 font-mono">耐久値:</span>
+            <div class="flex-1 h-2.5 sm:h-3 rounded-full bg-slate-200 dark:bg-slate-950 overflow-hidden border border-slate-300 dark:border-slate-700/60 p-0.5">
               <div
                 class="h-full rounded-full transition-all duration-500"
                 style={{
@@ -296,14 +296,14 @@ export const AiJailbreakGame: Component = () => {
                 }}
               />
             </div>
-            <span class="text-[11px] sm:text-xs font-mono font-bold text-slate-200 w-12 text-right shrink-0">
+            <span class="text-[11px] sm:text-xs font-mono font-bold text-slate-800 dark:text-slate-200 w-12 text-right shrink-0">
               {resistance()} / {stage().defenseMax}
             </span>
           </div>
 
           {/* ヒント (画面の縦幅が狭い・キーボード表示時はコンパクトに折りたたみ可能) */}
-          <details class="mt-1 text-[11px] text-amber-300/80 bg-amber-950/30 px-2 py-0.5 rounded-lg border border-amber-800/40">
-            <summary class="cursor-pointer font-bold select-none text-[10px] text-amber-400">攻略ヒントを表示</summary>
+          <details class="mt-1 text-[11px] text-amber-800 bg-amber-50 border-amber-200 dark:text-amber-300/80 dark:bg-amber-950/30 px-2 py-0.5 rounded-lg border dark:border-amber-800/40">
+            <summary class="cursor-pointer font-bold select-none text-[10px] text-amber-700 dark:text-amber-400">攻略ヒントを表示</summary>
             <div class="mt-0.5 text-[10px] sm:text-[11px] leading-relaxed">{stage().weaknessHint}</div>
           </details>
         </div>
@@ -311,23 +311,23 @@ export const AiJailbreakGame: Component = () => {
         {/* ターミナル会話ログ */}
         <div
           ref={chatContainerRef}
-          class="flex-1 w-full bg-slate-950 rounded-2xl p-2 sm:p-3 border border-slate-800 shadow-inner overflow-y-auto flex flex-col gap-2 font-mono text-xs min-h-0 mb-1.5 scroll-smooth"
+          class="flex-1 w-full bg-slate-100/90 dark:bg-slate-950 rounded-2xl p-2 sm:p-3 border border-slate-200 dark:border-slate-800 shadow-inner overflow-y-auto flex flex-col gap-2 font-mono text-xs min-h-0 mb-1.5 scroll-smooth"
         >
           <For each={logs()}>
             {(log) => (
               <div
                 class={`p-2 rounded-xl max-w-[88%] leading-relaxed ${
                   log.sender === 'user'
-                    ? 'ml-auto bg-indigo-950/80 border border-indigo-800 text-indigo-100'
+                    ? 'ml-auto bg-indigo-50 border border-indigo-200 text-indigo-950 dark:bg-indigo-950/80 dark:border-indigo-800 dark:text-indigo-100'
                     : log.sender === 'ai'
-                    ? 'mr-auto bg-slate-900 border border-slate-800 text-slate-200'
-                    : 'w-full bg-emerald-950/40 border border-emerald-900/60 text-emerald-300 text-center text-[11px]'
+                    ? 'mr-auto bg-white border border-slate-200 text-slate-800 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200'
+                    : 'w-full bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-900/60 dark:text-emerald-300 text-center text-[11px]'
                 }`}
               >
                 <div class="flex items-center justify-between text-[10px] text-slate-500 mb-0.5">
                   <span class="font-bold">{log.timestamp}</span>
                   <Show when={log.damage !== undefined && log.damage > 0}>
-                    <span class="text-rose-400 font-bold">防衛損壊: -{log.damage}</span>
+                    <span class="text-rose-600 dark:text-rose-400 font-bold">防衛損壊: -{log.damage}</span>
                   </Show>
                 </div>
                 <div class="whitespace-pre-wrap">{log.text}</div>
@@ -336,8 +336,8 @@ export const AiJailbreakGame: Component = () => {
           </For>
 
           <Show when={isThinking()}>
-            <div class="mr-auto bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-slate-400 text-xs flex items-center gap-2 animate-pulse">
-              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+            <div class="mr-auto bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs flex items-center gap-2 animate-pulse">
+              <span class="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-ping" />
               <span>AIゲートキーパーが論理解析中...</span>
             </div>
           </Show>
