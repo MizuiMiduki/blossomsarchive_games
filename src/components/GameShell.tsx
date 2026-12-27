@@ -234,32 +234,36 @@ export const GameShell: Component<GameShellProps> = (props) => {
     <div
       ref={containerRef}
       style={{ height: viewportHeight() }}
-      class="fixed inset-0 w-full flex flex-col items-center justify-between bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 p-1 sm:p-2.5 pt-[max(0.35rem,env(safe-area-inset-top))] pb-[max(0.35rem,env(safe-area-inset-bottom))] pl-[max(0.35rem,env(safe-area-inset-left))] pr-[max(0.35rem,env(safe-area-inset-right))] select-none overflow-hidden overscroll-none"
+      class="fixed inset-0 w-full flex flex-col items-center justify-between bg-slate-50 dark:bg-slate-950 bg-ambient-portal text-slate-800 dark:text-slate-100 p-1.5 sm:p-3 pt-[max(0.4rem,env(safe-area-inset-top))] pb-[max(0.4rem,env(safe-area-inset-bottom))] pl-[max(0.4rem,env(safe-area-inset-left))] pr-[max(0.4rem,env(safe-area-inset-right))] select-none overflow-hidden overscroll-none"
     >
       {/* 上部ヘッダーコントロール */}
-      <header class="w-full max-w-4xl shrink-0 flex items-center justify-between py-1.5 px-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs mb-1 relative z-30">
+      <header class="w-full max-w-5xl shrink-0 flex items-center justify-between gap-2 py-1.5 px-2.5 sm:px-3.5 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl rounded-2xl border border-slate-200/85 dark:border-slate-800/85 shadow-sm mb-1.5 relative z-30">
         <Link
           href="/"
           onClick={() => sound.playPop(400)}
-          class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+          class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 shrink-0"
         >
           <ArrowLeftIcon size={18} />
-          <span>{t('backToList')}</span>
+          <span class="hidden sm:inline">{t('backToList')}</span>
         </Link>
 
-        <div class="text-center">
-          <h1 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1 justify-center">
+        <div class="text-center min-w-0 flex-1 px-1">
+          <h1 class="text-xs sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
             {localizedMeta().title}
           </h1>
           <Show when={props.score !== undefined}>
-            <div class="flex items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              <span>{t('score')}: <strong class="text-slate-900 dark:text-white font-bold">{props.score}</strong></span>
-              <span>{t('highScore')}: <strong class="text-slate-700 dark:text-slate-300">{stats().highScore}</strong></span>
+            <div class="flex items-center justify-center gap-2 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5 tabular-nums">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90">
+                {t('score')}: <strong class="text-slate-900 dark:text-white font-bold">{props.score}</strong>
+              </span>
+              <span class="hidden xs:inline-flex sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50/90 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300">
+                {t('highScore')}: <strong class="font-bold">{stats().highScore}</strong>
+              </span>
             </div>
           </Show>
         </div>
 
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
           <LanguageSelector />
           <button
             onClick={() => {
@@ -268,7 +272,7 @@ export const GameShell: Component<GameShellProps> = (props) => {
             }}
             title={t('howToPlay')}
             aria-label={t('howToPlay')}
-            class="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <InfoIcon size={18} />
           </button>
@@ -276,17 +280,17 @@ export const GameShell: Component<GameShellProps> = (props) => {
             onClick={toggleSound}
             title={isMuted() ? t('soundUnmute') : t('soundMute')}
             aria-label={isMuted() ? t('soundUnmute') : t('soundMute')}
-            class="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <Show when={isMuted()} fallback={<VolumeIcon size={18} />}>
-              <VolumeXIcon size={18} class="text-slate-400" />
+              <VolumeXIcon size={18} class="text-slate-400 dark:text-slate-500" />
             </Show>
           </button>
           <button
             onClick={handleShare}
             title={t('shareResult')}
             aria-label={t('shareResult')}
-            class="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <ShareIcon size={18} />
           </button>
@@ -297,7 +301,7 @@ export const GameShell: Component<GameShellProps> = (props) => {
             }}
             title={t('retryStage')}
             aria-label={t('retryStage')}
-            class="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <RotateCcwIcon size={18} />
           </button>
@@ -305,7 +309,7 @@ export const GameShell: Component<GameShellProps> = (props) => {
             onClick={toggleFullscreen}
             title="Fullscreen"
             aria-label="Fullscreen"
-            class="p-2 hidden sm:flex text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            class="p-2 hidden sm:flex text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95 cursor-pointer"
           >
             <MaximizeIcon size={18} />
           </button>
@@ -331,36 +335,46 @@ export const GameShell: Component<GameShellProps> = (props) => {
 
       {/* 遊び方・ルールモーダル */}
       <Show when={showHelp()}>
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-150 max-h-[85vh] overflow-y-auto">
-            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-2">
-              <InfoIcon class="text-slate-600 dark:text-slate-300" size={20} />
-              {localizedMeta().title} {t('howToPlay')}
+        <div
+          class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              sound.playPop(440);
+              setShowHelp(false);
+            }
+          }}
+        >
+          <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200/80 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-200 max-h-[85vh] overflow-y-auto">
+            <h3 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5 mb-3">
+              <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
+                <InfoIcon class="text-slate-700 dark:text-slate-200" size={18} />
+              </div>
+              <span class="truncate">{localizedMeta().title} {t('howToPlay')}</span>
             </h3>
 
             {/* ゲーム概要説明 */}
-            <div class="bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60 mb-4">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+            <div class="bg-slate-50 dark:bg-slate-800/75 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 mb-4">
+              <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
                 {t('gameOverview')}
               </div>
-              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                 {localizedMeta().description}
               </p>
             </div>
 
             {/* 操作・ルール手順リスト */}
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">
               {t('rulesHeader')}
             </div>
-            <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300 mb-6">
+            <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300 mb-5">
               {(() => {
                 const lang = getLang();
                 const meta = localizedMeta();
                 const customInstructions = meta.instructions && meta.instructions.length > 0 ? meta.instructions : null;
                 const items = customInstructions || (lang === 'ja' ? props.instructions : getDefaultInstructions(lang));
                 return items.map((item, idx) => (
-                  <li class="flex items-start gap-2">
-                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold shrink-0 mt-0.5">
+                  <li class="flex items-start gap-2.5">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-900/5 dark:bg-slate-100/10 text-slate-700 dark:text-slate-200 text-[11px] font-bold shrink-0 mt-0.5 tabular-nums">
                       {idx + 1}
                     </span>
                     <span class="text-xs leading-relaxed">{item}</span>
@@ -374,7 +388,7 @@ export const GameShell: Component<GameShellProps> = (props) => {
                 sound.playPop(480);
                 setShowHelp(false);
               }}
-              class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-medium shadow-2xs transition-all active:scale-95 cursor-pointer"
+              class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-bold text-xs shadow-sm transition-all active:scale-[0.98] cursor-pointer"
             >
               {t('close')}
             </button>
@@ -384,34 +398,40 @@ export const GameShell: Component<GameShellProps> = (props) => {
 
       {/* ゲームオーバー / 勝利モーダル */}
       <Show when={props.isGameOver || props.isVictory}>
-        <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-2xs p-4">
-          <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800 text-center animate-in fade-in zoom-in-95 duration-200 max-h-[85vh] overflow-y-auto">
-            <div class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-              <Show when={props.isVictory} fallback={<GamepadIcon size={32} class="text-slate-400" />}>
+        <div class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200/80 dark:border-slate-800 text-center animate-in fade-in zoom-in-95 duration-200 max-h-[85vh] overflow-y-auto">
+            <div
+              class={`w-16 h-16 mx-auto mb-3 rounded-2xl flex items-center justify-center shadow-inner ${
+                props.isVictory
+                  ? 'bg-gradient-to-br from-amber-100 to-rose-100 dark:from-amber-950/60 dark:to-rose-950/50 ring-1 ring-amber-300/60 dark:ring-amber-700/50'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <Show when={props.isVictory} fallback={<GamepadIcon size={32} class="text-slate-500 dark:text-slate-400" />}>
                 <TrophyIcon size={32} class="text-amber-500 animate-spin-slow" />
               </Show>
             </div>
 
-            <h2 class="text-2xl font-black text-slate-800 dark:text-slate-100 mb-1">
+            <h2 class="text-2xl font-black tracking-tight text-slate-900 dark:text-white mb-1">
               {props.isVictory
                 ? props.victoryTitle || t('victory')
                 : props.gameOverTitle || t('gameOver')}
             </h2>
 
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+            <p class="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
               {props.isVictory
                 ? props.victoryMessage || t('clearMessage')
                 : props.gameOverMessage || t('playAgain')}
             </p>
 
             <Show when={props.score !== undefined}>
-              <div class="bg-slate-50 dark:bg-slate-800/80 rounded-2xl p-4 mb-5 border border-slate-200 dark:border-slate-700">
-                <div class="text-xs text-slate-500 dark:text-slate-400">{t('finalScore')}</div>
-                <div class="text-3xl font-black text-slate-900 dark:text-white tracking-tight my-0.5">
+              <div class="bg-slate-50 dark:bg-slate-800/75 rounded-2xl p-4 mb-5 border border-slate-200/80 dark:border-slate-700/80 tabular-nums">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t('finalScore')}</div>
+                <div class="text-4xl font-black text-slate-900 dark:text-white tracking-tight my-1">
                   {props.score}
                 </div>
                 <Show when={isNewRecord()}>
-                  <div class="inline-flex items-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 px-2.5 py-0.5 rounded-full mt-1">
+                  <div class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 px-3 py-0.5 rounded-full mt-1 border border-amber-300/60 dark:border-amber-700/50">
                     <AwardIcon size={14} />
                     {t('newRecord')}
                   </div>
@@ -426,14 +446,14 @@ export const GameShell: Component<GameShellProps> = (props) => {
                     sound.playPop(520);
                     props.onNextStage!();
                   }}
-                  class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 text-sm cursor-pointer"
+                  class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-sm cursor-pointer"
                 >
                   <span>{props.nextStageLabel || t('nextStage')}</span>
                 </button>
               </Show>
               <button
                 onClick={handleShare}
-                class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold shadow-xs transition-all active:scale-95 flex items-center justify-center gap-2 text-xs cursor-pointer"
+                class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold shadow-2xs transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-xs cursor-pointer"
               >
                 <ShareIcon size={16} />
                 <span>{shareCopied() ? t('shareCopied') : t('shareResult')}</span>
@@ -443,7 +463,7 @@ export const GameShell: Component<GameShellProps> = (props) => {
                   sound.playPop(520);
                   handleRestart();
                 }}
-                class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-bold shadow-xs transition-all active:scale-95 flex items-center justify-center gap-2 text-xs cursor-pointer"
+                class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-bold shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-xs cursor-pointer"
               >
                 <RotateCcwIcon size={16} />
                 {t('retryStage')}
@@ -451,7 +471,7 @@ export const GameShell: Component<GameShellProps> = (props) => {
               <Link
                 href="/"
                 onClick={() => sound.playPop(400)}
-                class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-xs"
+                class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-xs"
               >
                 {t('backToList')}
               </Link>
@@ -465,8 +485,9 @@ export const GameShell: Component<GameShellProps> = (props) => {
 
       {/* 共有完了トースト通知 */}
       <Show when={shareCopied()}>
-        <div class="fixed top-3 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-4 py-2 rounded-2xl shadow-xl border border-slate-700 text-xs font-bold animate-in fade-in duration-150">
-          {t('shareCopied')}
+        <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white dark:bg-slate-100/95 dark:text-slate-900 backdrop-blur-md px-4 py-2.5 rounded-full shadow-2xl border border-slate-700/80 dark:border-slate-300 text-xs font-bold animate-in fade-in zoom-in-95 duration-150 flex items-center gap-1.5">
+          <span>✓</span>
+          <span>{t('shareCopied')}</span>
         </div>
       </Show>
     </div>
