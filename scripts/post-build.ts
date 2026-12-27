@@ -76,6 +76,7 @@ interface PageMetaOptions {
   canonicalPath: string; // e.g. '/', '/en/', '/game/blossom-life/', '/en/game/blossom-life/'
   baseRoute: string;     // e.g. '/', '/game/blossom-life/' (言語プレフィックスなし)
   fallbackHtml: string;
+  jsonLd: Record<string, unknown>;
 }
 
 function buildLocalizedHtml(rawHtml: string, options: PageMetaOptions): string {
@@ -94,11 +95,14 @@ function buildLocalizedHtml(rawHtml: string, options: PageMetaOptions): string {
 
   const xDefaultUrl = toAbsoluteUrl(options.baseRoute);
   const canonicalUrl = toAbsoluteUrl(options.canonicalPath);
+  const jsonLdScript = JSON.stringify(options.jsonLd).replace(/</g, '\\u003c');
 
   const headInjections = `
+    <meta property="og:url" content="${canonicalUrl}" />
     <link rel="canonical" href="${canonicalUrl}" />
 ${hreflangLinks}
     <link rel="alternate" hreflang="x-default" href="${xDefaultUrl}" />
+    <script type="application/ld+json">${jsonLdScript}</script>
   </head>`;
 
   let html = rawHtml;
@@ -178,6 +182,20 @@ for (const opt of LANG_OPTIONS) {
 
   const homeFallbackHtml = `<main class="max-w-4xl mx-auto p-6"><h1>${escapeHtml(meta.title)}</h1><p>${escapeHtml(meta.description)}</p><nav aria-label="Languages">${langLinksHtml}</nav><ul>${gameLinksHtml}</ul></main>`;
 
+  const homeJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: meta.title,
+    description: meta.description,
+    url: toAbsoluteUrl(canonicalPath),
+    inLanguage: lang === 'zh-CN' ? 'zh-Hans' : lang === 'zh-TW' ? 'zh-Hant' : lang,
+    publisher: {
+      '@type': 'Organization',
+      name: 'BlossomsArchive',
+      url: 'https://blossomsarchive.com/',
+    },
+  };
+
   fs.mkdirSync(outDir, { recursive: true });
   const html = buildLocalizedHtml(templateHtml, {
     lang,
@@ -186,6 +204,7 @@ for (const opt of LANG_OPTIONS) {
     canonicalPath,
     baseRoute: '/',
     fallbackHtml: homeFallbackHtml,
+    jsonLd: homeJsonLd,
   });
 
   fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
@@ -224,7 +243,34 @@ for (const id of gameIds) {
       return `<a href="${lp}" hreflang="${l.code}">${escapeHtml(l.nativeLabel)}</a>`;
     }).join(' ');
 
-    const gameFallbackHtml = `<main class="max-w-3xl mx-auto p-6"><h1>${escapeHtml(gameTitle + gameSub)}</h1><p>${escapeHtml(pageDesc)}</p><p><a href="${homePath}">${escapeHtml(HOME_METAS[lang].title)}</a></p><nav aria-label="Languages">${altLinksHtml}</nav></main>`;
+    const instructionsHtml =
+      localized?.instructions && localized.instructions.length > 0
+        ? `<ul>${localized.instructions.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`
+        : '';
+
+    const gameFallbackHtml = `<main class="max-w-3xl mx-auto p-6"><h1>${escapeHtml(gameTitle + gameSub)}</h1><p>${escapeHtml(pageDesc)}</p>${instructionsHtml}<p><a href="${homePath}">${escapeHtml(HOME_METAS[lang].title)}</a></p><nav aria-label="Languages">${altLinksHtml}</nav></main>`;
+
+    const gameJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'VideoGame',
+      name: gameTitle + gameSub,
+      description: pageDesc,
+      url: toAbsoluteUrl(canonicalPath),
+      inLanguage: lang === 'zh-CN' ? 'zh-Hans' : lang === 'zh-TW' ? 'zh-Hant' : lang,
+      gamePlatform: 'Web Browser',
+      applicationCategory: 'Game',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'JPY',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'BlossomsArchive',
+        url: 'https://blossomsarchive.com/',
+      },
+    };
 
     fs.mkdirSync(outDir, { recursive: true });
     const html = buildLocalizedHtml(templateHtml, {
@@ -234,6 +280,7 @@ for (const id of gameIds) {
       canonicalPath,
       baseRoute,
       fallbackHtml: gameFallbackHtml,
+      jsonLd: gameJsonLd,
     });
 
     fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');

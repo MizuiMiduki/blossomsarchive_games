@@ -49,11 +49,17 @@ export async function runRoutingE2eTests(): Promise<TestContext> {
   const sampleEnGameHtml = fs.readFileSync(path.join(distDir, 'en', 'game', 'blossom-life', 'index.html'), 'utf8');
   ctx.assert(sampleEnGameHtml.includes('lang="en"'), 'English static page contains lang="en" attribute');
   ctx.assert(sampleEnGameHtml.includes('href="https://games.blossomsarchive.com/en/game/blossom-life/"'), 'English static page has correct canonical URL with trailing slash');
+  ctx.assert(sampleEnGameHtml.includes('property="og:url" content="https://games.blossomsarchive.com/en/game/blossom-life/"'), 'English static page contains matching og:url');
+  ctx.assert(sampleEnGameHtml.includes('application/ld+json') && sampleEnGameHtml.includes('"@type":"VideoGame"'), 'English game page contains VideoGame JSON-LD structured data');
   ctx.assert(sampleEnGameHtml.includes('hreflang="ja"'), 'English static page has alternate hreflang links');
   ctx.assert(sampleEnGameHtml.includes('hreflang="x-default"'), 'English static page includes x-default fallback');
 
   const jaHomeHtml = fs.readFileSync(indexHtml, 'utf8');
   ctx.assert(jaHomeHtml.includes('hreflang="ja" href="https://games.blossomsarchive.com/"'), 'Japanese home hreflang includes trailing slash');
+  ctx.assert(jaHomeHtml.includes('application/ld+json') && jaHomeHtml.includes('"@type":"WebSite"'), 'Japanese home contains WebSite JSON-LD structured data');
+
+  const fallback404Html = fs.readFileSync(fallback404, 'utf8');
+  ctx.assert(!fallback404Html.includes('rel="canonical"'), 'dist/404.html does not inherit homepage canonical tag');
 
   const sitemapXml = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
   const sitemapLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());

@@ -56,6 +56,11 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # HTTPアクセスをHTTPSへ301リダイレクト（リバースプロキシ配下のループ防止付き）
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
     # 末尾スラッシュなしの既存ディレクトリはHTTPSの末尾スラッシュありへ301リダイレクト（URL正規化）
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteCond %{REQUEST_URI} !/$
