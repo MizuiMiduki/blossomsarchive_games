@@ -590,6 +590,8 @@ export const AiDetectiveGame: Component = () => {
               class="flex items-center gap-2"
             >
               <input
+                id="detective-question-input"
+                name="detective-question"
                 type="text"
                 placeholder="質問を入力 (例: 金属でできていますか？)..."
                 aria-label="質問入力 (例: 金属でできていますか？)"
@@ -624,6 +626,8 @@ export const AiDetectiveGame: Component = () => {
               </div>
 
               <input
+                id="detective-guess-input"
+                name="detective-guess"
                 type="text"
                 placeholder="例: 猫, スマートフォン..."
                 aria-label="正体の推理答え入力 (例: 猫, スマートフォン)"

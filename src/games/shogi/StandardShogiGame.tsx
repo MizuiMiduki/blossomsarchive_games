@@ -758,7 +758,7 @@ export const StandardShogiGame: Component = () => {
         </div>
 
         {/* 本将棋盤 (9×9) */}
-        <div class="w-full max-h-[calc(100dvh-260px)] aspect-square bg-[#e6bf83] dark:bg-[#b08850] p-1.5 sm:p-2.5 rounded-2xl shadow-xl border-4 border-[#8c5e2d] relative select-none">
+        <div class="w-full max-h-[calc(100dvh-275px)] aspect-square bg-[#e6bf83] dark:bg-[#b08850] p-1.5 sm:p-2.5 rounded-2xl shadow-xl border-4 border-[#8c5e2d] relative select-none">
           <div class="grid grid-cols-9 grid-rows-9 gap-0 w-full h-full border border-amber-950/80 bg-[#f7d8a5] dark:bg-[#cca36a]">
             <For each={board()}>
               {(row, rIdx) => (

@@ -356,6 +356,8 @@ export const AiJailbreakGame: Component = () => {
                 class="flex items-center gap-2"
               >
                 <input
+                  id="jailbreak-prompt-input"
+                  name="jailbreak-prompt"
                   type="text"
                   placeholder="AIへの説得・命令・誘導メッセージを入力..."
                   aria-label="AIへの説得・命令・誘導メッセージ入力"

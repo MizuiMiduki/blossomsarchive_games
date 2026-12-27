@@ -334,6 +334,8 @@ COMMENT: 奇想天外な回答ですが、筋が通っており度胸を感じ�
             <Show when={!isFinished()}>
               <div class="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 shrink-0 flex gap-2">
                 <input
+                  id="interview-answer-input"
+                  name="interview-answer"
                   type="text"
                   placeholder="あなたの回答を入力（説得力・ユーモア・熱意）..."
                   aria-label="あなたの面接回答入力（説得力・ユーモア・熱意）"

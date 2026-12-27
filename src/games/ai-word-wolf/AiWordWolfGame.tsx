@@ -954,6 +954,8 @@ export const AiWordWolfGame: Component = () => {
           <Show when={gameState() === 'playing'}>
             <div class="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 shrink-0 flex gap-2">
               <input
+                id="wordwolf-message-input"
+                name="wordwolf-message"
                 type="text"
                 disabled={!!thinkingPlayer()}
                 aria-label="自分のお題についての発言入力"
