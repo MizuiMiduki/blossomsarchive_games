@@ -217,6 +217,28 @@ export const Home: Component = () => {
     { id: 'favorite' as const, label: appData().favorites.length > 0 ? `${t('catFavorite')} (${appData().favorites.length})` : t('catFavorite') },
   ]);
 
+  // 日付シードで毎日同じ3本を選ぶ「今日のピックアップ」
+  const dailyPicks = createMemo(() => {
+    const now = new Date();
+    const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    const picks: typeof GAMES = [];
+    const used = new Set<number>();
+    let n = seed;
+    while (picks.length < Math.min(3, GAMES.length)) {
+      n = (n * 1103515245 + 12345) & 0x7fffffff;
+      const idx = n % GAMES.length;
+      if (!used.has(idx)) {
+        used.add(idx);
+        picks.push(GAMES[idx]);
+      }
+    }
+    return picks;
+  });
+
+  // 連続プレイ記録（ストリーク）
+  const streakCount = () => appData().streak?.current || 0;
+  const bestStreak = () => appData().streak?.best || 0;
+
   // データ同期モーダルを開く
   const handleOpenDataModal = async () => {
     sound.playPop(440);
@@ -319,9 +341,22 @@ export const Home: Component = () => {
       <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 w-full">
         {/* ヒーローセクション */}
         <section class="text-center pt-4 pb-6 sm:pt-8 sm:pb-10 relative">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-2xs text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-5 backdrop-blur-sm">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-            <span>{GAMES.length} Web Mini-Games</span>
+          <div class="flex items-center justify-center gap-2 flex-wrap mb-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 shadow-2xs text-[11px] font-semibold text-slate-600 dark:text-slate-300 backdrop-blur-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+              <span>{GAMES.length} Web Mini-Games</span>
+            </div>
+            <Show when={streakCount() > 0}>
+              <div
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 shadow-2xs text-[11px] font-bold text-amber-800 dark:text-amber-300 tabular-nums"
+                title={getLang() === 'ja' ? `最高連続記録: ${bestStreak()}日` : `Best streak: ${bestStreak()} days`}
+              >
+                <AwardIcon size={13} class="text-amber-500" />
+                <span>
+                  {getLang() === 'ja' ? `連続 ${streakCount()}日目` : `${streakCount()}-day streak`}
+                </span>
+              </div>
+            </Show>
           </div>
 
           <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-3.5 leading-[1.15] text-balance">
@@ -388,6 +423,47 @@ export const Home: Component = () => {
 
         {/* ヒーロー直下 AdSense 広告エリア */}
         <AdSense slot={HOME_TOP_AD_SLOT} class="my-6" />
+
+        {/* 今日のピックアップ（デイリーおすすめ3選） */}
+        <Show when={!searchQuery().trim() && selectedCategory() === 'all'}>
+          <section class="mb-6">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500" />
+                <span>{getLang() === 'ja' ? '今日のピックアップ' : "Today's Picks"}</span>
+              </h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <For each={dailyPicks()}>
+                {(pick) => {
+                  const PickIcon = pick.icon;
+                  return (
+                    <Link
+                      href={`/game/${pick.id}`}
+                      onClick={() => {
+                        sound.playPop(500);
+                        trackEvent('daily_pick_click', { game_id: pick.id });
+                      }}
+                      class="flex items-center gap-3 p-3 rounded-2xl bg-white/90 dark:bg-slate-900/85 border border-amber-200/70 dark:border-amber-900/50 hover:border-amber-300 dark:hover:border-amber-700 ba-card transition-all duration-150 hover:-translate-y-0.5"
+                    >
+                      <div class={`w-10 h-10 rounded-xl ${pick.color} flex items-center justify-center shrink-0 shadow-2xs`}>
+                        <PickIcon size={20} />
+                      </div>
+                      <div class="min-w-0 flex-1 text-left">
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">
+                          {getLocalizedGame(pick.id, pick).title}
+                        </div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {getLocalizedGame(pick.id, pick).titleSub}
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                }}
+              </For>
+            </div>
+          </section>
+        </Show>
 
         {/* 検索・フィルタ結果件数バー */}
         <Show when={searchQuery().trim().length > 0 || selectedCategory() !== 'all'}>

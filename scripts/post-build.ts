@@ -248,7 +248,54 @@ for (const id of gameIds) {
         ? `<ul>${localized.instructions.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`
         : '';
 
-    const gameFallbackHtml = `<main class="max-w-3xl mx-auto p-6"><h1>${escapeHtml(gameTitle + gameSub)}</h1><p>${escapeHtml(pageDesc)}</p>${instructionsHtml}<p><a href="${homePath}">${escapeHtml(HOME_METAS[lang].title)}</a></p><nav aria-label="Languages">${altLinksHtml}</nav></main>`;
+    const seoGuides: Record<string, { ja: string; en: string }> = {
+      'floris-2048': {
+        ja: '最大タイルを四隅のいずれかに固定し、上下・左右の2方向を中心にスライドするのが高得点のコツです。行き詰まったときは「1手戻す」を活用しましょう。',
+        en: 'Keep your highest tile anchored in one corner and focus on moving in two primary directions. Use Undo carefully when you need to recover from a tight board.',
+      },
+      minesweeper: {
+        ja: '数字は周囲8マスの地雷数を示します。まずは角や数字の「1」の周りを論理的に確定させ、初手は必ず安全に開ける設計なので安心して始められます。',
+        en: 'Numbers reveal how many mines touch that cell across all 8 neighbors. Start from corners and edges, and rely on pure logic—your very first click is always safe.',
+      },
+      sudoku: {
+        ja: '縦・横の列と3×3ブロックに1〜9が重複せず入るよう埋めます。候補が少ない列や数字の多い行から攻めるとスムーズに解けます。',
+        en: 'Fill each row, column, and 3×3 box with digits 1–9 without repeating. Start with numbers that already appear most frequently on the board.',
+      },
+      'petal-reversi': {
+        ja: '四隅は一度取れば返されない最重要マスです。序盤は多く返すことよりも、相手の置ける手を減らす打ち方を意識すると勝率が大きく上がります。',
+        en: 'Corners can never be flipped once captured. Early in the game, prioritize limiting your opponent’s mobility over flipping the most discs immediately.',
+      },
+      'gomoku-garden': {
+        ja: '縦・横・斜めに5つ並べた方が勝利です。両端が空いた「三（三連）」や複数の四・三を同時に作る「両天秤」を狙うと優位に立てます。',
+        en: 'Connect five stones in a row horizontally, vertically, or diagonally. Build open threes and intersecting threats to force an unstoppable win.',
+      },
+      'petal-solitaire': {
+        ja: '裏向きのカードをできるだけ早く開くのがクリアへの近道です。組札に送るタイミングを見極め、赤黒交互の列をバランスよく伸ばしましょう。',
+        en: 'Uncover face-down tableau cards as early as possible and alternate red and black sequences evenly before rushing cards to the foundations.',
+      },
+      'mini-shogi': {
+        ja: '5×5盤でスピーディに遊べるミニ将棋です。持ち駒を活かした打ち歩・成りルールを短時間で楽しめ、初心者から経験者まで手軽に上達できます。',
+        en: 'A fast 5×5 variant of Japanese Shogi with full drops and promotions—ideal for quick tactical battles and learning core Shogi ideas.',
+      },
+      'standard-shogi': {
+        ja: '伝統的な9×9盤の本将棋です。序盤は玉を囲って守り、飛車・角の利きを活かしながら持ち駒を使って終盤の詰みを目指しましょう。',
+        en: 'Traditional 9×9 Japanese Shogi. Protect your king early, open lines for your rook and bishop, and use captured pieces for dynamic checkmate attacks.',
+      },
+      'blossom-chess': {
+        ja: '序盤は中央のマスを支配し、ナイトとビショップを展開してキャスリングでキングを安全に保つのが基本です。合法手ガイド付きで初心者でも遊べます。',
+        en: 'Control the center, develop knights and bishops early, and castle to keep your king safe. Built-in legal move guides help beginners learn fast.',
+      },
+      sokoban: {
+        ja: '箱は押すだけで引くことはできません。壁際や角に箱を押し込むと動かせなくなるため、ゴールへ運ぶ順番を先にイメージしてから動かしましょう。',
+        en: 'Crates can only be pushed, never pulled. Avoid pushing crates into dead-end corners and plan the delivery order before your first move.',
+      },
+    };
+    const guideText = seoGuides[id] ? (lang === 'ja' ? seoGuides[id].ja : seoGuides[id].en) : '';
+    const guideHtml = guideText
+      ? `<section><h2>${lang === 'ja' ? '攻略のコツ・遊び方' : 'Tips & Strategy'}</h2><p>${escapeHtml(guideText)}</p></section>`
+      : '';
+
+    const gameFallbackHtml = `<main class="max-w-3xl mx-auto p-6"><h1>${escapeHtml(gameTitle + gameSub)}</h1><p>${escapeHtml(pageDesc)}</p>${instructionsHtml}${guideHtml}<p><a href="${homePath}">${escapeHtml(HOME_METAS[lang].title)}</a></p><nav aria-label="Languages">${altLinksHtml}</nav></main>`;
 
     const gameJsonLd = {
       '@context': 'https://schema.org',

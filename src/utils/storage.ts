@@ -14,11 +14,18 @@ export interface UserSettings {
   volume: number;
 }
 
+export interface StreakData {
+  current: number;
+  best: number;
+  lastPlayedDate: string; // YYYY-MM-DD (local)
+}
+
 export interface AppData {
   version: number;
   settings: UserSettings;
   favorites: string[];
   stats: Record<string, GameStats>;
+  streak?: StreakData;
 }
 
 const STORAGE_KEY = 'blossomsarchive_games_data_v1';
@@ -32,7 +39,44 @@ const defaultData: AppData = {
   },
   favorites: [],
   stats: {},
+  streak: {
+    current: 0,
+    best: 0,
+    lastPlayedDate: '',
+  },
 };
+
+function getLocalDateKey(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getYesterdayDateKey(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return getLocalDateKey(d);
+}
+
+function updateStreak(data: AppData): StreakData {
+  const today = getLocalDateKey();
+  const yesterday = getYesterdayDateKey();
+  const prev = data.streak || { current: 0, best: 0, lastPlayedDate: '' };
+
+  if (prev.lastPlayedDate === today) {
+    return prev;
+  }
+
+  const nextCurrent = prev.lastPlayedDate === yesterday ? prev.current + 1 : 1;
+  const next: StreakData = {
+    current: nextCurrent,
+    best: Math.max(prev.best, nextCurrent),
+    lastPlayedDate: today,
+  };
+  data.streak = next;
+  return next;
+}
 
 export function loadAppData(): AppData {
   try {
@@ -45,6 +89,7 @@ export function loadAppData(): AppData {
       settings: { ...defaultData.settings, ...(parsed.settings || {}) },
       favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
       stats: parsed.stats || {},
+      streak: { ...defaultData.streak!, ...(parsed.streak || {}) },
     };
   } catch {
     return { ...defaultData };
@@ -87,6 +132,7 @@ export function recordGameStart(gameId: string): GameStats {
   };
 
   data.stats[gameId] = updated;
+  updateStreak(data);
   saveAppData(data);
   return updated;
 }
@@ -140,6 +186,7 @@ export function recordGamePlay(
   };
 
   data.stats[gameId] = updated;
+  updateStreak(data);
   saveAppData(data);
 
   return { isNewHighScore, isNewBestTime };

@@ -61,6 +61,15 @@ export async function runRoutingE2eTests(): Promise<TestContext> {
   const fallback404Html = fs.readFileSync(fallback404, 'utf8');
   ctx.assert(!fallback404Html.includes('rel="canonical"'), 'dist/404.html does not inherit homepage canonical tag');
 
+  ctx.assert(jaHomeHtml.includes('property="og:image" content="https://games.blossomsarchive.com/og-image.png"'), 'Homepage contains og:image meta tag');
+  ctx.assert(jaHomeHtml.includes('rel="manifest" href="/manifest.webmanifest"'), 'Homepage links to PWA manifest');
+  ctx.assert(fs.existsSync(path.join(distDir, 'og-image.png')), 'dist/og-image.png exists');
+  ctx.assert(fs.existsSync(path.join(distDir, 'manifest.webmanifest')), 'dist/manifest.webmanifest exists');
+  ctx.assert(fs.existsSync(path.join(distDir, 'icon-192.png')) && fs.existsSync(path.join(distDir, 'icon-512.png')), 'PWA icons exist in dist/');
+
+  const sudokuHtml = fs.readFileSync(path.join(distDir, 'game', 'sudoku', 'index.html'), 'utf8');
+  ctx.assert(sudokuHtml.includes('攻略のコツ・遊び方'), 'Classic game static HTML includes SEO strategy guide');
+
   const sitemapXml = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
   const sitemapLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
   const nonTrailingLocs = sitemapLocs.filter((loc) => !loc.endsWith('/'));
