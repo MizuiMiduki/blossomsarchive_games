@@ -1,6 +1,8 @@
 import { Component, createSignal, onSettled, For, Show } from 'solid-js';
 import { GameShell } from '../../components/GameShell.tsx';
+import { ShareIcon } from '../../components/Icons.tsx';
 import { sound } from '../../utils/sound.ts';
+import { createSeededRandom, getTodayDateKey, hashStringToSeed } from '../../utils/seededRandom.ts';
 
 const GRID_SIZE = 5;
 
@@ -10,6 +12,8 @@ export const LightsOutGame: Component = () => {
   );
   const [moves, setMoves] = createSignal(0);
   const [level, setLevel] = createSignal(1);
+  const [isDailyMode, setIsDailyMode] = createSignal(false);
+  const [copiedShare, setCopiedShare] = createSignal(false);
   const [isVictory, setIsVictory] = createSignal(false);
   const [isGameOver, setIsGameOver] = createSignal(false);
   const [startTime, setStartTime] = createSignal(Date.now());
@@ -18,8 +22,11 @@ export const LightsOutGame: Component = () => {
   let timerId: number | null = null;
 
   // 必ず解ける盤面を生成 (全消灯状態からランダムにN回トグル)
-  const generateSolvableBoard = (scrambleMoves: number) => {
+  const generateSolvableBoard = (scrambleMoves: number, lvl: number, daily: boolean) => {
     const next = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+    const rng = daily
+      ? createSeededRandom(hashStringToSeed(`lights-out-${getTodayDateKey()}-${lvl}`))
+      : Math.random;
 
     // トグル適用ヘルパー
     const applyToggle = (r: number, c: number) => {
@@ -41,8 +48,8 @@ export const LightsOutGame: Component = () => {
 
     // ランダム手でスクランブル
     for (let i = 0; i < scrambleMoves; i++) {
-      const r = Math.floor(Math.random() * GRID_SIZE);
-      const c = Math.floor(Math.random() * GRID_SIZE);
+      const r = Math.floor(rng() * GRID_SIZE);
+      const c = Math.floor(rng() * GRID_SIZE);
       applyToggle(r, c);
     }
 
@@ -55,15 +62,26 @@ export const LightsOutGame: Component = () => {
     return next;
   };
 
-  const startLevel = (lvl: number) => {
+  const startLevel = (lvl: number, daily: boolean = isDailyMode()) => {
     const scrambleCount = Math.min(15, 4 + lvl * 2);
-    const newBoard = generateSolvableBoard(scrambleCount);
+    const newBoard = generateSolvableBoard(scrambleCount, lvl, daily);
     setGrid(newBoard);
     setMoves(0);
+    setCopiedShare(false);
     setIsVictory(false);
     setIsGameOver(false);
     setStartTime(Date.now());
     setElapsedSec(0);
+  };
+
+  const copyEmojiResult = async () => {
+    const label = isDailyMode() ? `Daily ${getTodayDateKey()}` : `Lv.${level()}`;
+    const text = `Lights Out (${label}) ${moves()}手 / ${elapsedSec()}s 💡\nhttps://games.blossomsarchive.com/game/lights-out/`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2000);
+    } catch {}
   };
 
   // セルクリック時
@@ -148,29 +166,54 @@ export const LightsOutGame: Component = () => {
       nextStageLabel={`レベル ${level() + 1} へ進む →`}
       instructions={instructions}
       extraControls={
-        <div class="flex items-center justify-between w-full max-w-sm px-3 py-1 bg-white/90 dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs shadow-2xs">
-          <div class="flex items-center gap-3">
+        <div class="flex items-center justify-between gap-2 w-full max-w-md px-3 py-1.5 bg-white/90 dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs shadow-2xs flex-wrap">
+          <div class="flex items-center gap-2.5">
             <div>
-              <span class="text-slate-400">レベル:</span>{' '}
+              <span class="text-slate-500 dark:text-slate-400">レベル:</span>{' '}
               <span class="font-bold text-slate-800 dark:text-slate-100">{level()}</span>
             </div>
             <div>
-              <span class="text-slate-400">手数:</span>{' '}
+              <span class="text-slate-500 dark:text-slate-400">手数:</span>{' '}
               <span class="font-bold text-slate-800 dark:text-slate-100">{moves()}</span>
             </div>
             <div>
-              <span class="text-slate-400">時間:</span>{' '}
+              <span class="text-slate-500 dark:text-slate-400">時間:</span>{' '}
               <span class="font-mono font-bold text-slate-800 dark:text-slate-100">{elapsedSec()}s</span>
             </div>
           </div>
-          <Show when={isVictory()}>
+          <div class="flex items-center gap-1.5">
             <button
-              onClick={nextLevel}
-              class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-all active:scale-95"
+              onClick={() => {
+                sound.playPop(540);
+                const next = !isDailyMode();
+                setIsDailyMode(next);
+                startLevel(level(), next);
+              }}
+              class={`px-2.5 py-1 rounded-xl border font-bold text-xs transition-all active:scale-95 ${
+                isDailyMode()
+                  ? 'bg-amber-500 text-white border-amber-600'
+                  : 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700/70'
+              }`}
+              title={`今日の共通問題 (${getTodayDateKey()})`}
             >
-              次レベルへ
+              今日の1問
             </button>
-          </Show>
+            <Show when={isVictory()}>
+              <button
+                onClick={copyEmojiResult}
+                class="px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs inline-flex items-center gap-1 active:scale-95"
+              >
+                <ShareIcon size={12} />
+                <span>{copiedShare() ? 'コピー完了!' : '結果コピー'}</span>
+              </button>
+              <button
+                onClick={nextLevel}
+                class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-all active:scale-95"
+              >
+                次レベルへ
+              </button>
+            </Show>
+          </div>
         </div>
       }
     >

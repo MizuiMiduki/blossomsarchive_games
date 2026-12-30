@@ -1,6 +1,8 @@
 import { Component, createSignal, For, onSettled, onCleanup, Show } from 'solid-js';
 import { GameShell } from '../../components/GameShell.tsx';
+import { ShareIcon } from '../../components/Icons.tsx';
 import { sound } from '../../utils/sound.ts';
+import { createSeededRandom, getTodayDateKey, hashStringToSeed } from '../../utils/seededRandom.ts';
 import confetti from 'canvas-confetti';
 
 // 記号: #=壁, .=床, @=プレイヤー, $=箱, *=ゴール上の箱, +=ゴール上のプレイヤー, O=ゴール地点
@@ -90,6 +92,21 @@ export const SokobanGame: Component = () => {
   const [pushes, setPushes] = createSignal(0);
   const [history, setHistory] = createSignal<BoardState[]>([]);
   const [isVictory, setIsVictory] = createSignal(false);
+  const [copiedShare, setCopiedShare] = createSignal(false);
+
+  const getDailyLevelIndex = () => {
+    const rng = createSeededRandom(hashStringToSeed(`sokoban-daily-${getTodayDateKey()}`));
+    return Math.floor(rng() * LEVELS.length);
+  };
+
+  const copyEmojiResult = async () => {
+    const text = `桜の庭園 倉庫番 Stage ${currentLevel() + 1} クリア！ (${moves()}歩 / 押し${pushes()}回) 🌸📦\nhttps://games.blossomsarchive.com/game/sokoban/`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2000);
+    } catch {}
+  };
 
   let playerPos: [number, number] = [0, 0];
 
@@ -264,11 +281,32 @@ export const SokobanGame: Component = () => {
                 </button>
               )}
             </For>
+            <button
+              onClick={() => {
+                sound.playPop(540);
+                const dailyIdx = getDailyLevelIndex();
+                setCurrentLevel(dailyIdx);
+                loadLevel(dailyIdx);
+              }}
+              class="px-2 py-1 rounded-lg border border-amber-300 dark:border-amber-700/70 bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 font-bold text-[11px] active:scale-95"
+              title={`今日のステージ (${getTodayDateKey()})`}
+            >
+              今日の1問
+            </button>
           </div>
 
-          <div class="flex items-center gap-3 font-mono text-xs">
+          <div class="flex items-center gap-2 font-mono text-xs">
             <span>歩数: <strong>{moves()}</strong></span>
             <span>押し: <strong>{pushes()}</strong></span>
+            <Show when={isVictory()}>
+              <button
+                onClick={copyEmojiResult}
+                class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-sans font-bold text-[11px] inline-flex items-center gap-1 active:scale-95"
+              >
+                <ShareIcon size={12} />
+                <span>{copiedShare() ? 'コピー完了!' : '結果コピー'}</span>
+              </button>
+            </Show>
           </div>
         </div>
       }

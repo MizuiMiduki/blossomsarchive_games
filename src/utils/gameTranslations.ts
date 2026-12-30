@@ -344,6 +344,30 @@ export const GAME_TRANSLATIONS: Record<string, Record<SupportedLang, LocalizedGa
     'zh-CN': { title: '反应速度测试', titleSub: '瞬间点击挑战', description: '屏幕变绿的瞬间立即点击！测量5轮平均反应时间（毫秒）并评定等级。' },
     'zh-TW': { title: '反應速度測試', titleSub: '瞬間點擊挑戰', description: '螢幕變綠的瞬間立即點擊！測量5輪平均反應時間（毫秒）並評定等級。' },
   },
+  'brick-breaker': {
+    ja: { title: 'ブロック崩し', titleSub: 'アーケードアクション', description: 'パドルでボールを跳ね返して全ブロックを破壊する爽快アーケード！マウス・タッチ・キーボード対応。' },
+    en: { title: 'Brick Breaker', titleSub: 'Classic Arcade', description: 'Bounce the ball off your paddle to smash every brick! Supports mouse, touch, and keyboard.' },
+    ru: { title: 'Арканоид', titleSub: 'Классическая аркада', description: 'Отбивайте мяч платформой и разрушайте все блоки! Поддержка мыши, тача и клавиатуры.' },
+    ko: { title: '벽돌 깨기', titleSub: '클래식 아케이드', description: '패들로 공을 튕겨 모든 벽돌을 부수는 상쾌한 아케이드! 마우스·터치·키보드 지원.' },
+    'zh-CN': { title: '打砖块', titleSub: '经典街机', description: '用挡板反弹小球击碎所有砖块！支持鼠标、触屏与键盘操作。' },
+    'zh-TW': { title: '打磚塊', titleSub: '經典街機', description: '用擋板反彈小球擊碎所有磚塊！支援滑鼠、觸控與鍵盤操作。' },
+  },
+  'petal-tetris': {
+    ja: { title: '落ち物ブロック', titleSub: '王道ライン消しパズル', description: '7種類のテトリミノを回転・移動させて横一列に揃える王道落ち物パズル。ハードドロップ＆モバイル操作対応。' },
+    en: { title: 'Falling Blocks', titleSub: 'Classic Line Puzzle', description: 'Rotate and stack 7 classic block shapes to clear horizontal lines. Supports hard drop and mobile controls.' },
+    ru: { title: 'Падающие блоки', titleSub: 'Классическая головоломка', description: 'Вращайте и укладывайте 7 видов фигур, чтобы очищать горизонтальные линии.' },
+    ko: { title: '폴링 블록', titleSub: '라인 제거 퍼즐', description: '7가지 블록을 회전·이동해 가로 줄을 맞추는 정통 낙하 퍼즐. 하드 드롭 및 모바일 조작 지원.' },
+    'zh-CN': { title: '俄罗斯方块风', titleSub: '经典消除益智', description: '旋转并移动7种经典方块凑齐整行消除！支持一键硬降与手机触控按钮。' },
+    'zh-TW': { title: '俄羅斯方塊風', titleSub: '經典消除益智', description: '旋轉並移動7種經典方塊湊齊整行消除！支援一鍵硬降與手機觸控按鈕。' },
+  },
+  'petal-freecell': {
+    ja: { title: 'フリーセル', titleSub: '戦略トランプソリティア', description: '52枚すべてが見える頭脳派トランプソリティア。4つのフリーセルと「今日の1問」モードを搭載！' },
+    en: { title: 'FreeCell', titleSub: 'Strategic Card Solitaire', description: 'All 52 cards face-up! Use 4 free cells strategically and try the shared Daily Deal mode.' },
+    ru: { title: 'Свободная ячейка', titleSub: 'Карточный пасьянс', description: 'Все 52 карты открыты! Используйте 4 свободные ячейки и режим ежедневной раздачи.' },
+    ko: { title: '프리셀', titleSub: '전략 카드 솔리테어', description: '52장의 카드가 모두 공개된 두뇌 솔리테어! 4개의 프리셀과 오늘의 1문제 모드를 지원합니다.' },
+    'zh-CN': { title: '空当接龙', titleSub: '策略纸牌接龙', description: '52张牌全明牌开局！善用4个空当中转格，并支持每日共通发牌挑战。' },
+    'zh-TW': { title: '新接龍', titleSub: '策略紙牌接龍', description: '52張牌全明牌開局！善用4個空當中轉格，並支援每日共通發牌挑戰。' },
+  },
 };
 
 export function getLocalizedGame(

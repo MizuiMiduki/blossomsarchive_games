@@ -27,8 +27,8 @@ export async function runI18nUnitTests(): Promise<TestContext> {
   setLang('ko');
   ctx.assertEqual(t('playNow'), '지금 플레이', 't("playNow") returns Korean text');
 
-  // 3. 全42ゲームの翻訳定義が揃っているか
-  ctx.assertEqual(GAMES.length, 42, '42 games found in registry');
+  // 3. 全45ゲームの翻訳定義が揃っているか
+  ctx.assertEqual(GAMES.length, 45, '45 games found in registry');
   for (const game of GAMES) {
     const trans = GAME_TRANSLATIONS[game.id];
     ctx.assert(Boolean(trans), `Translation map exists for game ${game.id}`);

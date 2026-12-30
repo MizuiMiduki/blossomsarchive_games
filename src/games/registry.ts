@@ -42,6 +42,9 @@ const SketchGuessGame = lazy(() => import('./sketch-guess/SketchGuessGame.tsx').
 const WordWolfRoomGame = lazy(() => import('./word-wolf-room/WordWolfRoomGame.tsx').then((m) => ({ default: m.WordWolfRoomGame })));
 const WordleDailyGame = lazy(() => import('./wordle-daily/WordleDailyGame.tsx').then((m) => ({ default: m.WordleDailyGame })));
 const ReflexTestGame = lazy(() => import('./reflex-test/ReflexTestGame.tsx').then((m) => ({ default: m.ReflexTestGame })));
+const BrickBreakerGame = lazy(() => import('./brick-breaker/BrickBreakerGame.tsx').then((m) => ({ default: m.BrickBreakerGame })));
+const PetalTetrisGame = lazy(() => import('./petal-tetris/PetalTetrisGame.tsx').then((m) => ({ default: m.PetalTetrisGame })));
+const PetalFreeCellGame = lazy(() => import('./petal-freecell/PetalFreeCellGame.tsx').then((m) => ({ default: m.PetalFreeCellGame })));
 import {
   LifeGameIcon,
   ReversiIcon,
@@ -602,6 +605,42 @@ export const GAMES: GameDefinition[] = [
     icon: DashRunnerIcon,
     color: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-900/40',
     component: ReflexTestGame,
+    isAvailable: true,
+  },
+  {
+    id: 'brick-breaker',
+    title: 'Brick Breaker',
+    titleJp: 'ブロック崩し',
+    category: 'action',
+    description: 'パドルでボールを跳ね返して全ブロックを破壊する爽快アーケード！マウス・タッチ・キーボード対応。',
+    badge: 'NEW',
+    icon: DiskClashIcon,
+    color: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900/40',
+    component: BrickBreakerGame,
+    isAvailable: true,
+  },
+  {
+    id: 'petal-tetris',
+    title: 'Falling Blocks',
+    titleJp: '落ち物ブロックパズル',
+    category: 'puzzle',
+    description: '7種類のテトリミノを回転・移動させて横一列に揃える王道落ち物パズル。ハードドロップ＆モバイル操作対応。',
+    badge: 'NEW',
+    icon: BlockPuzzleIcon,
+    color: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-900/40',
+    component: PetalTetrisGame,
+    isAvailable: true,
+  },
+  {
+    id: 'petal-freecell',
+    title: 'FreeCell',
+    titleJp: 'フリーセル',
+    category: 'card',
+    description: '52枚すべてが見える頭脳派トランプソリティア。4つのフリーセルと「今日の1問」モードを搭載！',
+    badge: 'NEW',
+    icon: SolitaireCardIcon,
+    color: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-900/40',
+    component: PetalFreeCellGame,
     isAvailable: true,
   },
 ];
