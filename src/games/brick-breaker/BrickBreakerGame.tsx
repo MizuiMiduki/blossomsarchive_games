@@ -11,6 +11,24 @@ interface Brick {
   color: string;
 }
 
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  color: string;
+  size: number;
+}
+
+interface FloatingText {
+  x: number;
+  y: number;
+  text: string;
+  life: number;
+  color: string;
+}
+
 const CANVAS_W = 480;
 const CANVAS_H = 560;
 const PADDLE_W = 92;
@@ -36,6 +54,10 @@ export const BrickBreakerGame: Component = () => {
   let vy = -3.8;
   let launched = false;
   let bricks: Brick[] = [];
+  let particles: Particle[] = [];
+  let floaters: FloatingText[] = [];
+  let trail: { x: number; y: number }[] = [];
+  let combo = 0;
   let keys = { left: false, right: false };
 
   const instructions = [
@@ -70,12 +92,30 @@ export const BrickBreakerGame: Component = () => {
 
   const resetBall = (stg: number) => {
     launched = false;
+    combo = 0;
+    trail = [];
     paddleX = (CANVAS_W - PADDLE_W) / 2;
     ballX = CANVAS_W / 2;
     ballY = CANVAS_H - 50;
     const speedBoost = 1 + (stg - 1) * 0.1;
     vx = (Math.random() < 0.5 ? -1 : 1) * 3.1 * speedBoost;
     vy = -3.9 * speedBoost;
+  };
+
+  const spawnBurst = (x: number, y: number, color: string) => {
+    for (let i = 0; i < 12; i++) {
+      const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.4;
+      const spd = 1.5 + Math.random() * 3.2;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1,
+        color,
+        size: 2.5 + Math.random() * 2.5,
+      });
+    }
   };
 
   const initStage = (stg: number, resetScore: boolean) => {
@@ -146,8 +186,12 @@ export const BrickBreakerGame: Component = () => {
             vx = speed * Math.sin(angle);
             vy = -Math.abs(speed * Math.cos(angle));
             ballY = py - BALL_R;
+            combo = 0;
             sound.playPop(540);
           }
+
+          trail.push({ x: ballX, y: ballY });
+          if (trail.length > 8) trail.shift();
 
           // ブロック衝突
           for (const b of bricks) {
@@ -159,8 +203,19 @@ export const BrickBreakerGame: Component = () => {
               ballY - BALL_R < b.y + b.h
             ) {
               b.hp -= 1;
-              setScore((s) => s + (b.hp === 0 ? 100 : 40));
-              sound.playPop(b.hp === 0 ? 640 : 500);
+              combo += 1;
+              const basePts = b.hp === 0 ? 100 : 40;
+              const pts = basePts + Math.min(200, (combo - 1) * 20);
+              setScore((s) => s + pts);
+              sound.playPop(Math.min(920, (b.hp === 0 ? 600 : 480) + combo * 25));
+              spawnBurst(b.x + b.w / 2, b.y + b.h / 2, b.color);
+              floaters.push({
+                x: b.x + b.w / 2,
+                y: b.y + b.h / 2,
+                text: combo > 1 ? `+${pts} (${combo}x!)` : `+${pts}`,
+                life: 1,
+                color: combo > 2 ? '#fbbf24' : '#ffffff',
+              });
               const overlapX = Math.min(ballX + BALL_R - b.x, b.x + b.w - (ballX - BALL_R));
               const overlapY = Math.min(ballY + BALL_R - b.y, b.y + b.h - (ballY - BALL_R));
               if (overlapX < overlapY) vx = -vx;
@@ -213,11 +268,50 @@ export const BrickBreakerGame: Component = () => {
         ctx.roundRect(paddleX, CANVAS_H - 36, PADDLE_W, PADDLE_H, 7);
         ctx.fill();
 
+        // ボール軌跡トレイル
+        for (let i = 0; i < trail.length; i++) {
+          const t = trail[i];
+          const alpha = ((i + 1) / trail.length) * 0.35;
+          const r = BALL_R * ((i + 1) / trail.length) * 0.9;
+          ctx.fillStyle = `rgba(251, 113, 133, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         // ボール
         ctx.fillStyle = '#fb7185';
         ctx.beginPath();
         ctx.arc(ballX, ballY, BALL_R, 0, Math.PI * 2);
         ctx.fill();
+
+        // パーティクル更新・描画
+        particles = particles.filter((p) => p.life > 0.03);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.035;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // フローティングスコア
+        floaters = floaters.filter((f) => f.life > 0.03);
+        for (const f of floaters) {
+          f.y -= 0.8;
+          f.life -= 0.025;
+          ctx.globalAlpha = Math.max(0, f.life);
+          ctx.fillStyle = f.color;
+          ctx.font = 'bold 12px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(f.text, f.x, f.y);
+        }
+        ctx.globalAlpha = 1;
 
         if (!launched && !isGameOver() && !isVictory()) {
           ctx.fillStyle = 'rgba(248, 250, 252, 0.75)';

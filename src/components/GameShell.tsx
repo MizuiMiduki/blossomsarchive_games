@@ -57,6 +57,7 @@ export const GameShell: Component<GameShellProps> = (props) => {
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
   );
   const [isNewRecord, setIsNewRecord] = createSignal(false);
+  const [liveRecordToast, setLiveRecordToast] = createSignal(false);
   const [stats, setStats] = createSignal(getGameStats(props.id));
   const [viewportHeight, setViewportHeight] = createSignal<string>('100dvh');
   const [shareCopied, setShareCopied] = createSignal(false);
@@ -237,6 +238,10 @@ export const GameShell: Component<GameShellProps> = (props) => {
     (score) => {
       if (score !== undefined && score > 0) {
         if (updateHighScore(props.id, score)) {
+          if (!isNewRecord()) {
+            setLiveRecordToast(true);
+            setTimeout(() => setLiveRecordToast(false), 2200);
+          }
           setIsNewRecord(true);
           setStats(getGameStats(props.id));
         }
@@ -488,6 +493,10 @@ export const GameShell: Component<GameShellProps> = (props) => {
                     {t('newRecord')}
                   </div>
                 </Show>
+                <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span>{t('highScore')}: <strong class="text-slate-700 dark:text-slate-200">{stats().highScore}</strong></span>
+                  <span>{t('playCount')}: <strong class="text-slate-700 dark:text-slate-200">{stats().playCount}{t('playTimes')}</strong></span>
+                </div>
               </div>
             </Show>
 
@@ -573,6 +582,14 @@ export const GameShell: Component<GameShellProps> = (props) => {
         <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white dark:bg-slate-100/95 dark:text-slate-900 backdrop-blur-md px-4 py-2.5 rounded-full shadow-2xl border border-slate-700/80 dark:border-slate-300 text-xs font-bold animate-in fade-in zoom-in-95 duration-150 flex items-center gap-1.5">
           <span>✓</span>
           <span>{t('shareCopied')}</span>
+        </div>
+      </Show>
+
+      {/* リアルタイム自己ベスト更新トースト */}
+      <Show when={liveRecordToast() && !props.isGameOver && !props.isVictory}>
+        <div class="fixed top-18 left-1/2 -translate-x-1/2 z-30 pointer-events-none bg-amber-500/95 text-white backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-lg text-[11px] font-extrabold animate-in fade-in zoom-in-95 duration-150 flex items-center gap-1">
+          <AwardIcon size={13} />
+          <span>{t('newRecord')}</span>
         </div>
       </Show>
     </div>

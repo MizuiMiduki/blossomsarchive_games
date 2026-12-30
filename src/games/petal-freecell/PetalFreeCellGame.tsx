@@ -187,6 +187,47 @@ export const PetalFreeCellGame: Component = () => {
       if (!tryAutoToFoundation('col', colIdx)) setSelected(null);
       return;
     }
+
+    // Supermove: 連番の降順・赤黒交互の列を、空きフリーセル＋空き列の上限までまとめて移動
+    if (sel.zone === 'col') {
+      const srcCol = s.cols[sel.idx];
+      const dstCol = s.cols[colIdx];
+      const emptyFree = s.free.filter((c) => c === null).length;
+      const emptyCols = s.cols.filter((c, i) => c.length === 0 && i !== colIdx).length;
+      const maxMovable = (emptyFree + 1) * Math.pow(2, emptyCols);
+
+      // srcCol の末尾から有効な連番シーケンスの長さを探索
+      let seqLen = 1;
+      for (let i = srcCol.length - 1; i > 0; i--) {
+        const below = srcCol[i];
+        const above = srcCol[i - 1];
+        if (SUIT_SYM[below.suit].red !== SUIT_SYM[above.suit].red && below.rank === above.rank - 1) {
+          seqLen++;
+        } else {
+          break;
+        }
+      }
+
+      // dstCol の末尾に繋げられる最長接尾辞を探す
+      let moveCount = 0;
+      for (let k = Math.min(seqLen, maxMovable); k >= 1; k--) {
+        const leadCard = srcCol[srcCol.length - k];
+        if (canPlaceCascade(leadCard, dstCol)) {
+          moveCount = k;
+          break;
+        }
+      }
+
+      if (moveCount > 0) {
+        const next = cloneState(s);
+        const moving = next.cols[sel.idx].splice(next.cols[sel.idx].length - moveCount, moveCount);
+        next.cols[colIdx].push(...moving);
+        sound.playPop(540);
+        commit(next);
+        return;
+      }
+    }
+
     const card = getSelectedCard();
     if (card && canPlaceCascade(card, s.cols[colIdx])) {
       const next = cloneState(s);
@@ -200,6 +241,45 @@ export const PetalFreeCellGame: Component = () => {
       setSelected({ zone: 'col', idx: colIdx });
     } else {
       setSelected(null);
+    }
+  };
+
+  // 安全に組札へ送れるカードを自動回収
+  const autoCollect = () => {
+    const next = cloneState(state());
+    let movedAny = false;
+    let progress = true;
+    while (progress) {
+      progress = false;
+      for (let i = 0; i < 4; i++) {
+        const c = next.free[i];
+        if (c) {
+          const fIdx = SUITS.indexOf(c.suit);
+          if (canPlaceFoundation(c, fIdx, next)) {
+            next.free[i] = null;
+            next.found[fIdx].push(c);
+            movedAny = true;
+            progress = true;
+          }
+        }
+      }
+      for (let cIdx = 0; cIdx < 8; cIdx++) {
+        const col = next.cols[cIdx];
+        const c = col[col.length - 1];
+        if (c) {
+          const fIdx = SUITS.indexOf(c.suit);
+          if (canPlaceFoundation(c, fIdx, next)) {
+            col.pop();
+            next.found[fIdx].push(c);
+            movedAny = true;
+            progress = true;
+          }
+        }
+      }
+    }
+    if (movedAny) {
+      sound.playMatch(4);
+      commit(next);
     }
   };
 
@@ -247,6 +327,12 @@ export const PetalFreeCellGame: Component = () => {
             >
               <UndoIcon size={13} />
               <span>戻す</span>
+            </button>
+            <button
+              onClick={autoCollect}
+              class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold active:scale-95"
+            >
+              自動回収
             </button>
           </div>
           <span class="font-mono text-slate-600 dark:text-slate-300">手数: <strong>{moves()}</strong></span>

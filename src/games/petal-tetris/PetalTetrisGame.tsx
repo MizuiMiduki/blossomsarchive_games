@@ -18,6 +18,7 @@ const SHAPES: { shape: number[][]; color: string }[] = [
 interface Piece {
   shape: number[][];
   color: string;
+  idx: number;
   x: number;
   y: number;
 }
@@ -40,16 +41,20 @@ export const PetalTetrisGame: Component = () => {
   );
   const [active, setActive] = createSignal<Piece | null>(null);
   const [nextIdx, setNextIdx] = createSignal(Math.floor(Math.random() * SHAPES.length));
+  const [holdIdx, setHoldIdx] = createSignal<number | null>(null);
+  const [canHold, setCanHold] = createSignal(true);
   const [score, setScore] = createSignal(0);
   const [lines, setLines] = createSignal(0);
   const [isGameOver, setIsGameOver] = createSignal(false);
+
+  const level = () => Math.floor(lines() / 10) + 1;
 
   let timerId: number | null = null;
 
   const instructions = [
     '落ちてくる7種類のブロックを回転・移動させて横一列に揃えて消す落ち物パズルです。',
-    'PCは「← / →」で移動、「↑」で回転、「↓」でソフトドロップ、「スペース」で一気に落とす（ハードドロップ）ができます。',
-    'スマホは画面下のコントロールボタンで快適に操作できます。',
+    'PCは「← / →」で移動、「↑」で回転、「↓」でソフトドロップ、「スペース」でハードドロップ、「C」でHOLDができます。',
+    '半透明のゴースト枠で落下位置を確認できます。ラインを消すほどレベル＆落下速度が上がります！',
   ];
 
   const collides = (grid: (string | null)[][], shape: number[][], px: number, py: number): boolean => {
@@ -65,12 +70,14 @@ export const PetalTetrisGame: Component = () => {
     return false;
   };
 
-  const spawnPiece = (grid: (string | null)[][]) => {
-    const idx = nextIdx();
+  const spawnPiece = (grid: (string | null)[][], forcedIdx?: number) => {
+    const idx = forcedIdx !== undefined ? forcedIdx : nextIdx();
     const def = SHAPES[idx];
-    setNextIdx(Math.floor(Math.random() * SHAPES.length));
+    if (forcedIdx === undefined) {
+      setNextIdx(Math.floor(Math.random() * SHAPES.length));
+    }
     const px = Math.floor((COLS - def.shape[0].length) / 2);
-    const piece: Piece = { shape: def.shape, color: def.color, x: px, y: 0 };
+    const piece: Piece = { shape: def.shape, color: def.color, idx, x: px, y: 0 };
     if (collides(grid, piece.shape, piece.x, piece.y)) {
       sound.playGameOver();
       setIsGameOver(true);
@@ -78,6 +85,16 @@ export const PetalTetrisGame: Component = () => {
     } else {
       setActive(piece);
     }
+  };
+
+  const holdPiece = () => {
+    const cur = active();
+    if (!cur || !canHold() || isGameOver()) return;
+    sound.playPop(500);
+    const prevHold = holdIdx();
+    setHoldIdx(cur.idx);
+    setCanHold(false);
+    spawnPiece(board(), prevHold !== null ? prevHold : undefined);
   };
 
   const lockPiece = () => {
@@ -112,6 +129,7 @@ export const PetalTetrisGame: Component = () => {
     }
 
     setBoard(kept);
+    setCanHold(true);
     spawnPiece(kept);
   };
 
@@ -155,6 +173,8 @@ export const PetalTetrisGame: Component = () => {
     sound.playPop(460);
     const empty = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
     setBoard(empty);
+    setHoldIdx(null);
+    setCanHold(true);
     setScore(0);
     setLines(0);
     setIsGameOver(false);
@@ -163,9 +183,17 @@ export const PetalTetrisGame: Component = () => {
 
   onSettled(() => {
     restart();
-    timerId = window.setInterval(() => {
-      if (!isGameOver()) move(0, 1);
-    }, 520);
+    let lastTick = performance.now();
+    const tickLoop = () => {
+      const now = performance.now();
+      const interval = Math.max(120, 520 - (level() - 1) * 45);
+      if (!isGameOver() && now - lastTick >= interval) {
+        lastTick = now;
+        move(0, 1);
+      }
+      timerId = window.setTimeout(tickLoop, 60);
+    };
+    timerId = window.setTimeout(tickLoop, 60);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (isGameOver()) return;
@@ -174,24 +202,39 @@ export const PetalTetrisGame: Component = () => {
       else if (e.key === 'ArrowDown') { e.preventDefault(); move(0, 1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); rotate(); }
       else if (e.key === ' ') { e.preventDefault(); hardDrop(); }
+      else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); holdPiece(); }
     };
     window.addEventListener('keydown', onKeyDown);
     onCleanup(() => {
-      if (timerId) clearInterval(timerId);
+      if (timerId) clearTimeout(timerId);
       window.removeEventListener('keydown', onKeyDown);
     });
   });
 
-  const displayCell = (r: number, c: number): string | null => {
+  const ghostY = () => {
+    const cur = active();
+    if (!cur) return 0;
+    let gy = cur.y;
+    while (!collides(board(), cur.shape, cur.x, gy + 1)) gy++;
+    return gy;
+  };
+
+  const displayCell = (r: number, c: number): { cls: string; isGhost?: boolean } | null => {
     const cur = active();
     if (cur) {
       const lr = r - cur.y;
       const lc = c - cur.x;
       if (lr >= 0 && lr < cur.shape.length && lc >= 0 && lc < cur.shape[0].length && cur.shape[lr][lc]) {
-        return cur.color;
+        return { cls: cur.color };
+      }
+      const gy = ghostY();
+      const gr = r - gy;
+      if (gr >= 0 && gr < cur.shape.length && lc >= 0 && lc < cur.shape[0].length && cur.shape[gr][lc]) {
+        return { cls: 'bg-white/10 border-white/35', isGhost: true };
       }
     }
-    return board()[r][c];
+    const fixed = board()[r][c];
+    return fixed ? { cls: fixed } : null;
   };
 
   return (
@@ -203,11 +246,12 @@ export const PetalTetrisGame: Component = () => {
       onRestart={restart}
       instructions={instructions}
       extraControls={
-        <div class="flex items-center justify-center gap-2 w-full max-w-md text-xs">
+        <div class="flex items-center justify-center gap-1.5 sm:gap-2 w-full max-w-md text-xs">
+          <button onClick={holdPiece} disabled={!canHold()} class="px-2.5 py-2 rounded-xl bg-amber-500 text-white font-bold disabled:opacity-40 active:scale-95">HOLD</button>
           <button onClick={() => move(-1, 0)} class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold active:scale-95">◀</button>
           <button onClick={() => move(0, 1)} class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold active:scale-95">▼</button>
-          <button onClick={rotate} class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold active:scale-95">↻ 回転</button>
-          <button onClick={hardDrop} class="px-3.5 py-2 rounded-xl bg-rose-500 text-white font-bold active:scale-95">⤓ 落下</button>
+          <button onClick={rotate} class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold active:scale-95">↻</button>
+          <button onClick={hardDrop} class="px-3 py-2 rounded-xl bg-rose-500 text-white font-bold active:scale-95">⤓</button>
           <button onClick={() => move(1, 0)} class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold active:scale-95">▶</button>
         </div>
       }
@@ -218,9 +262,9 @@ export const PetalTetrisGame: Component = () => {
             {(idx) => {
               const r = Math.floor(idx / COLS);
               const c = idx % COLS;
-              const color = () => displayCell(r, c);
+              const cell = () => displayCell(r, c);
               return (
-                <div class={`w-full h-full rounded-[3px] border ${color() || 'bg-slate-900/70 border-slate-800/40'}`} />
+                <div class={`w-full h-full rounded-[3px] border ${cell()?.cls || 'bg-slate-900/70 border-slate-800/40'}`} />
               );
             }}
           </For>
@@ -243,9 +287,29 @@ export const PetalTetrisGame: Component = () => {
               </For>
             </div>
           </div>
+          <div class="p-2.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-center shadow-2xs">
+            <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">HOLD</div>
+            <div class="inline-grid gap-0.5 p-1.5 bg-slate-950 rounded-xl min-h-[36px] min-w-[44px] place-items-center">
+              {holdIdx() !== null ? (
+                <For each={SHAPES[holdIdx()!].shape}>
+                  {(row) => (
+                    <div class="flex gap-0.5 justify-center">
+                      <For each={row}>
+                        {(cell) => (
+                          <div class={`w-3 h-3 rounded-[2px] ${cell ? SHAPES[holdIdx()!].color : 'bg-transparent'}`} />
+                        )}
+                      </For>
+                    </div>
+                  )}
+                </For>
+              ) : (
+                <span class="text-[10px] text-slate-600">-</span>
+              )}
+            </div>
+          </div>
           <div class="p-2.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-center shadow-2xs tabular-nums">
-            <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">LINES</div>
-            <div class="text-lg font-black text-slate-900 dark:text-white">{lines()}</div>
+            <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">LV / LINES</div>
+            <div class="text-base font-black text-slate-900 dark:text-white">{level()} / {lines()}</div>
           </div>
         </div>
       </div>
