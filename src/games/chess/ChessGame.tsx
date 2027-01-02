@@ -390,6 +390,22 @@ export const ChessGame: Component = () => {
           <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-emerald-500/30 text-xs animate-in fade-in">
             <div class="flex items-center justify-between mb-2 border-b border-slate-100 dark:border-slate-800 pb-2">
               <span class="font-bold text-slate-800 dark:text-slate-100">P2P オンラインチェス</span>
+              <Show when={p2pRole() !== null || p2pStatus() !== 'idle'}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    p2pInstance?.close();
+                    p2pInstance = null;
+                    setP2pRole(null);
+                    setP2pStatus('idle');
+                    setHostOfferCode('');
+                    setGuestAnswerCode('');
+                  }}
+                  class="text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 underline cursor-pointer"
+                >
+                  ← 切替
+                </button>
+              </Show>
             </div>
 
             <Show when={p2pStatus() === 'idle'}>

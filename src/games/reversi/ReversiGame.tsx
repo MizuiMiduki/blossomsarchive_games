@@ -508,6 +508,25 @@ export const ReversiGame: Component = () => {
             <span class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
               <span>P2P オンライン対戦</span>
             </span>
+            <Show when={p2pRole() !== null || p2pStatus() !== 'idle'}>
+              <button
+                type="button"
+                onClick={() => {
+                  p2pInstance?.close();
+                  p2pInstance = null;
+                  setP2pRole(null);
+                  setP2pStatus('idle');
+                  setHostOfferCode('');
+                  setHostQrUrl('');
+                  setGuestAnswerCode('');
+                  setGuestQrUrl('');
+                  setP2pErrorMessage('');
+                }}
+                class="text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 underline cursor-pointer"
+              >
+                ← ホスト/参加を切替
+              </button>
+            </Show>
           </div>
 
           <Show when={p2pStatus() === 'idle'}>

@@ -53,13 +53,14 @@ function packMinimalDataChannelSdp(sdp: RTCSessionDescriptionInit): string | nul
   const mid = lines.find((l) => l.startsWith('a=mid:'))?.slice(6) || '0';
   if (!ufrag || !pwd || !fp) return null;
 
-  // UDP candidate のみ最大3件（srflx優先 + host）に絞る
+  // UDP candidate のみ最大4件（srflx優先 + IPv4 host優先）に絞る（candidate文字列自体は破壊しない）
   const allCands = lines
     .filter((l) => l.startsWith('a=candidate:') && l.toLowerCase().includes(' udp '))
-    .map((l) => l.slice(12).split(' generation ')[0]);
+    .map((l) => l.slice(12));
   const srflx = allCands.filter((c) => c.includes(' typ srflx'));
-  const host = allCands.filter((c) => c.includes(' typ host'));
-  const cands = [...srflx.slice(0, 2), ...host.slice(0, 2)].slice(0, 3);
+  const ipv4Host = allCands.filter((c) => c.includes(' typ host') && !c.includes('.local') && !c.includes(':'));
+  const otherHost = allCands.filter((c) => c.includes(' typ host') && (c.includes('.local') || c.includes(':')));
+  const cands = [...srflx.slice(0, 2), ...ipv4Host.slice(0, 2), ...otherHost.slice(0, 1)].slice(0, 4);
 
   return JSON.stringify([sdp.type === 'offer' ? 0 : 1, ufrag, pwd, fp.replace(/:/g, ''), setup, cands, mid]);
 }
@@ -190,14 +191,36 @@ export class ZeroTrustP2P {
     this.events = events;
   }
 
+  private createPeerConnection(): RTCPeerConnection {
+    const pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+      ],
+    });
+    pc.oniceconnectionstatechange = () => {
+      if (pc.iceConnectionState === 'failed') {
+        this.events.onError(
+          'P2P接続に失敗しました。モバイル回線同士など通信制限のある環境では接続できない場合があります。同じWi-Fi等でお試しください。'
+        );
+      }
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'failed') {
+        this.events.onError(
+          'P2P接続がタイムアウトしました。同じWi-Fiに接続するか、再試行してください。'
+        );
+      }
+    };
+    return pc;
+  }
+
   // ホスト側: 部屋を作成し、招待コード (Offer) を生成
   async createHostOffer(): Promise<string> {
     this.close();
 
-    // STUNサーバーのみ使用 (Googleの公開STUN。シグナリングサーバーではなく、自身のNAT解決のみに使用)
-    this.pc = new RTCPeerConnection({
-      iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
-    });
+    this.pc = this.createPeerConnection();
 
     // 暗号化DataChannelを作成
     this.dc = this.pc.createDataChannel('blossom_game_channel', {
@@ -206,7 +229,7 @@ export class ZeroTrustP2P {
 
     this.setupDataChannel(this.dc);
 
-    // ICE Candidate の収集完了を待ってから完全なOfferを返す（最大1000msでフォールバック）
+    // ICE Candidate の収集完了を待ってから完全なOfferを返す（最大2500msでフォールバック）
     return new Promise((resolve, reject) => {
       if (!this.pc) return reject(new Error('PeerConnection not initialized'));
 
@@ -227,8 +250,7 @@ export class ZeroTrustP2P {
         }
       };
 
-      // STUN到達が遅い環境でも1秒以内に確実に応答コードを生成
-      const timeoutId = setTimeout(finish, 1000);
+      const timeoutId = setTimeout(finish, 2500);
 
       this.pc.onicecandidate = (event) => {
         if (!event.candidate) {
@@ -254,20 +276,14 @@ export class ZeroTrustP2P {
     const offer = await decompressSdpAsync(offerCode);
     if (!offer) throw new Error('無効な招待コードです。');
 
-    this.pc = new RTCPeerConnection({
-      iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
-    });
+    this.pc = this.createPeerConnection();
 
     this.pc.ondatachannel = (event) => {
       this.dc = event.channel;
       this.setupDataChannel(this.dc);
     };
 
-    await this.pc.setRemoteDescription(new RTCSessionDescription(offer));
-    const answer = await this.pc.createAnswer();
-    await this.pc.setLocalDescription(answer);
-
-    // ICE Candidate の収集完了を待ってから完全なAnswerを返す（最大1000msでフォールバック）
+    // ICE Candidate の収集完了を待ってから完全なAnswerを返す（setLocalDescriptionの前にリスナー登録）
     return new Promise((resolve, reject) => {
       if (!this.pc) return reject(new Error('PeerConnection not initialized'));
 
@@ -288,7 +304,7 @@ export class ZeroTrustP2P {
         }
       };
 
-      const timeoutId = setTimeout(finish, 1000);
+      const timeoutId = setTimeout(finish, 2500);
 
       this.pc.onicecandidate = (event) => {
         if (!event.candidate) {
@@ -296,6 +312,15 @@ export class ZeroTrustP2P {
           finish();
         }
       };
+
+      this.pc
+        .setRemoteDescription(new RTCSessionDescription(offer))
+        .then(() => this.pc?.createAnswer())
+        .then((answer) => (answer ? this.pc?.setLocalDescription(answer) : undefined))
+        .catch((err) => {
+          clearTimeout(timeoutId);
+          reject(err);
+        });
     });
   }
 

@@ -455,6 +455,30 @@ export const DiskClashGame: Component = () => {
         {/* P2P 招待パネル */}
         <Show when={playMode() === 'p2p' && p2pStatus() !== 'connected'}>
           <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-3xl shadow-xl text-xs flex flex-col gap-2">
+            <div class="grid grid-cols-2 gap-1.5 mb-1">
+              <button
+                type="button"
+                onClick={createHost}
+                class={`py-1.5 rounded-xl font-bold text-xs cursor-pointer ${
+                  p2pStatus() === 'host' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                部屋を作る (ホスト)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAnswerCode('');
+                  setInputCode('');
+                  setP2pStatus('guest');
+                }}
+                class={`py-1.5 rounded-xl font-bold text-xs cursor-pointer ${
+                  p2pStatus() === 'guest' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                部屋に参加 (ゲスト)
+              </button>
+            </div>
             <Show when={p2pStatus() === 'host'}>
               <span class="font-bold text-slate-800 dark:text-slate-100">1. QR読み取り・リンク共有で招待</span>
               <P2pQrShareBlock

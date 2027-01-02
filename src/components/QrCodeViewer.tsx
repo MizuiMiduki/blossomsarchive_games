@@ -1,6 +1,7 @@
 import { Component, Show, createSignal, createEffect, onCleanup } from 'solid-js';
 import { Portal } from '@solidjs/web';
 import { ZeroTrustP2P } from '../utils/p2p.ts';
+import { useModalBackButton } from '../utils/backHandler.ts';
 
 interface QrCodeViewerProps {
   src: string;
@@ -13,6 +14,7 @@ interface QrCodeViewerProps {
  */
 export const QrCodeViewer: Component<QrCodeViewerProps> = (props) => {
   const [zoomed, setZoomed] = createSignal(false);
+  useModalBackButton(zoomed, () => setZoomed(false));
 
   return (
     <>
@@ -248,6 +250,7 @@ export const QrCameraScanner: Component<QrCameraScannerProps> = (props) => {
   };
 
   onCleanup(stopScan);
+  useModalBackButton(scanning, stopScan);
 
   const startScan = async () => {
     setScanError('');

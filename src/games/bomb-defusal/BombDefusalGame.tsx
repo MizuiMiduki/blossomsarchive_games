@@ -364,6 +364,20 @@ export const BombDefusalGame: Component = () => {
         {/* P2P ホスト待機 */}
         <Show when={p2pStatus() === 'host' && role() === 'defuser'}>
           <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl max-w-md text-center text-xs flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                p2p?.close();
+                p2p = null;
+                setRole(null);
+                setP2pStatus('idle');
+                setOfferCode('');
+                setAnswerCode('');
+              }}
+              class="self-end text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 underline cursor-pointer"
+            >
+              ← 役割選択に戻る
+            </button>
             <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">
               1. QR読み取り・リンク共有で招待
             </h3>
@@ -391,6 +405,20 @@ export const BombDefusalGame: Component = () => {
         {/* P2P ゲスト入力 */}
         <Show when={p2pStatus() === 'guest' && !answerCode()}>
           <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl max-w-md text-center text-xs flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                p2p?.close();
+                p2p = null;
+                setRole(null);
+                setP2pStatus('idle');
+                setOfferCode('');
+                setAnswerCode('');
+              }}
+              class="self-end text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 underline cursor-pointer"
+            >
+              ← 役割選択に戻る
+            </button>
             <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">
               ホストの招待コード/QRを読み取る
             </h3>

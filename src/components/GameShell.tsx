@@ -18,6 +18,7 @@ import {
   ShareIcon,
 } from './Icons.tsx';
 import { sound } from '../utils/sound.ts';
+import { useModalBackButton } from '../utils/backHandler.ts';
 import { trackEvent } from '../utils/analytics.ts';
 import { t, getLang, getDefaultInstructions } from '../utils/i18n.ts';
 import { LanguageSelector } from './LanguageSelector.tsx';
@@ -53,6 +54,7 @@ interface GameShellProps {
 
 export const GameShell: Component<GameShellProps> = (props) => {
   const [showHelp, setShowHelp] = createSignal(false);
+  useModalBackButton(showHelp, () => setShowHelp(false));
   const [isMuted, setIsMuted] = createSignal(sound.getMuted());
   const [isDark, setIsDark] = createSignal(
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
