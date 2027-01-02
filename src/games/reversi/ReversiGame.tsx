@@ -506,10 +506,7 @@ export const ReversiGame: Component = () => {
         <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-emerald-200 dark:border-emerald-950 mb-3 text-xs">
           <div class="flex items-center justify-between mb-3 border-b border-slate-100 dark:border-slate-800 pb-2">
             <span class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-              <span>ゼロトラスト P2P 接続</span>
-            </span>
-            <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full font-bold">
-              サーバー介在ゼロ / E2EE
+              <span>P2P オンライン対戦</span>
             </span>
           </div>
 

@@ -390,9 +390,6 @@ export const ChessGame: Component = () => {
           <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-emerald-500/30 text-xs animate-in fade-in">
             <div class="flex items-center justify-between mb-2 border-b border-slate-100 dark:border-slate-800 pb-2">
               <span class="font-bold text-slate-800 dark:text-slate-100">P2P オンラインチェス</span>
-              <span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full font-bold">
-                E2EE 暗号化通信
-              </span>
             </div>
 
             <Show when={p2pStatus() === 'idle'}>
