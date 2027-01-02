@@ -24,7 +24,7 @@ console.log('====================================================\n');
 console.log('--- TEST SUITE 1: Game Registry & Integrity ---');
 const registryCode = fs.readFileSync('src/games/registry.ts', 'utf8');
 const idMatches = [...registryCode.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
-assert(idMatches.length === 48, `48 games are registered in registry.ts (found: ${idMatches.length})`);
+assert(idMatches.length === 51, `51 games are registered in registry.ts (found: ${idMatches.length})`);
 
 const expectedIds = [
   'blossom-life', 'petal-reversi', 'mini-shogi', 'standard-shogi', 'blossom-chess',
@@ -58,7 +58,7 @@ if (fs.existsSync(distIndex)) {
     const p = path.resolve('dist/game', id, 'index.html');
     if (!fs.existsSync(p)) missingRoutes.push(id);
   }
-  assert(missingRoutes.length === 0, `All 48 game routes have dedicated index.html in dist/game/<id>/`);
+  assert(missingRoutes.length === 0, `All 51 game routes have dedicated index.html in dist/game/<id>/`);
 } else {
   console.log('  ℹ️ SKIP: dist/ not generated yet (pre-build environment). Will be verified post-build.');
 }
@@ -351,7 +351,7 @@ if (fs.existsSync(sitemapPath)) {
   const sitemapContent = fs.readFileSync(sitemapPath, 'utf8');
   assert(sitemapContent.includes('<urlset') && sitemapContent.includes('xmlns:xhtml'), 'sitemap.xml contains urlset and xhtml namespace');
   const urlCount = (sitemapContent.match(/<loc>/g) || []).length;
-  assert(urlCount >= 294, `sitemap.xml contains all 294 multilingual URLs (found: ${urlCount})`);
+  assert(urlCount >= 312, `sitemap.xml contains all 312 multilingual URLs (found: ${urlCount})`);
   assert(sitemapContent.includes('hreflang="ja"') && sitemapContent.includes('hreflang="en"'), 'sitemap.xml has multi-language hreflang annotations');
   assert(sitemapContent.includes('hreflang="x-default"'), 'sitemap.xml includes x-default fallback annotations');
 

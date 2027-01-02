@@ -392,6 +392,30 @@ export const GAME_TRANSLATIONS: Record<string, Record<SupportedLang, LocalizedGa
     'zh-CN': { title: '西蒙记忆挑战', titleSub: '声光顺序记忆', description: '记住4色灯光与声音的亮起顺序并依次点击！支持每日共通挑战模式。' },
     'zh-TW': { title: '西蒙記憶挑戰', titleSub: '聲光順序記憶', description: '記住4色燈光與聲音的亮起順序並依序點擊！支援每日共通挑戰模式。' },
   },
+  'number-memory': {
+    ja: { title: '瞬間数字記憶テスト', titleSub: '限界桁数チャレンジ', description: '表示された数字を数秒で覚えて入力！正解するたびに桁数が増える限界記憶チャレンジ。' },
+    en: { title: 'Number Memory', titleSub: 'Digit Recall Test', description: 'Memorize the digits before time runs out! Each round adds another digit to test your limit.' },
+    ru: { title: 'Память на числа', titleSub: 'Тест запоминания', description: 'Запомните цифры до окончания таймера! С каждым раундом цифр становится больше.' },
+    ko: { title: '순간 숫자 기억 테스트', titleSub: '기억력 한계 도전', description: '잠깐 표시되는 숫자를 기억해 입력하세요! 맞출 때마다 자릿수가 늘어납니다.' },
+    'zh-CN': { title: '瞬间数字记忆测试', titleSub: '极限位数挑战', description: '在倒计时结束前记住数字并输入！每答对一轮数字位数都会增加。' },
+    'zh-TW': { title: '瞬間數字記憶測試', titleSub: '極限位數挑戰', description: '在倒數結束前記住數字並輸入！每答對一輪數字位數都會增加。' },
+  },
+  'color-sense': {
+    ja: { title: '色彩感覚テスト', titleSub: '違いを見分ける目', description: '1つだけ微妙に色が違うマスを45秒以内に見つけ続けよう！目の解像度＆色彩ランクを測定。' },
+    en: { title: 'Color Sense Test', titleSub: 'Spot the Odd Shade', description: 'Find the single subtly different tile within 45 seconds! Measure your color perception rank.' },
+    ru: { title: 'Тест цветовосприятия', titleSub: 'Найди лишний оттенок', description: 'Найдите плитку другого оттенка за 45 секунд и узнайте уровень своего зрения!' },
+    ko: { title: '색채 감각 테스트', titleSub: '다른 색 찾기', description: '45초 안에 미세하게 다른 색의 타일을 찾아내세요! 색채 감각 등급을 측정합니다.' },
+    'zh-CN': { title: '色彩敏感度测试', titleSub: '找出不同色块', description: '在45秒内不断找出颜色略有不同的方块，测定你的色彩分辨等级！' },
+    'zh-TW': { title: '色彩敏感度測試', titleSub: '找出不同色塊', description: '在45秒內不斷找出顏色略有不同的方塊，測定你的色彩分辨等級！' },
+  },
+  'aim-trainer': {
+    ja: { title: 'エイムトレーナー', titleSub: '速度＆命中率テスト', description: '25個の的を最速・正確に撃ち抜こう！平均反応速度（ms）と命中率（%）を計測するエイム練習ゲーム。' },
+    en: { title: 'Aim Trainer', titleSub: 'Speed & Accuracy Test', description: 'Hit 25 targets as fast and accurately as possible! Measures average ms per target and accuracy.' },
+    ru: { title: 'Тренажёр аима', titleSub: 'Скорость и точность', description: 'Попадите по 25 целям максимально быстро! Измеряет среднее время реакции и точность.' },
+    ko: { title: '에임 트레이너', titleSub: '반응속도 & 명중률', description: '25개의 과녁을 가장 빠르고 정확하게 맞히세요! 평균 반응 속도(ms)와 명중률을 측정합니다.' },
+    'zh-CN': { title: '瞄准训练器', titleSub: '速度与命中率测试', description: '以最快速度精准点击25个目标！测量平均反应时间（毫秒）与命中率。' },
+    'zh-TW': { title: '瞄準訓練器', titleSub: '速度與命中率測試', description: '以最快速度精準點擊25個目標！測量平均反應時間（毫秒）與命中率。' },
+  },
 };
 
 export function getLocalizedGame(

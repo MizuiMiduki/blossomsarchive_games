@@ -48,11 +48,11 @@ export async function runPerformanceBudgetTests(): Promise<TestContext> {
   ctx.assert(hasVendorQrcode, 'Heavy dependency "qrcode" is isolated into a separate vendor chunk');
   ctx.assert(hasVendorConfetti, 'Heavy dependency "canvas-confetti" is isolated into a separate vendor chunk');
 
-  // 4. 全48ゲームの lazy コード分割検証 (registry.ts)
+  // 4. 全51ゲームの lazy コード分割検証 (registry.ts)
   const registrySrc = fs.readFileSync(path.resolve('src/games/registry.ts'), 'utf8');
   ctx.assert(registrySrc.includes('lazy('), 'registry.ts uses Solid.js lazy() for all game components');
   const lazyMatches = [...registrySrc.matchAll(/lazy\(\(\)\s*=>\s*import\(/g)];
-  ctx.assertEqual(lazyMatches.length, 48, 'All 48 games are dynamically loaded via lazy imports');
+  ctx.assertEqual(lazyMatches.length, 51, 'All 51 games are dynamically loaded via lazy imports');
 
   // 5. 各ゲームチャンクのサイズ検証 (各 <= 60 KB)
   const gameChunks = files.filter((f) => f.endsWith('.js') && f.includes('Game-'));

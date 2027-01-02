@@ -48,6 +48,9 @@ const PetalFreeCellGame = lazy(() => import('./petal-freecell/PetalFreeCellGame.
 const PetalSnakeGame = lazy(() => import('./petal-snake/PetalSnakeGame.tsx').then((m) => ({ default: m.PetalSnakeGame })));
 const FlappyPetalGame = lazy(() => import('./flappy-petal/FlappyPetalGame.tsx').then((m) => ({ default: m.FlappyPetalGame })));
 const SimonMemoryGame = lazy(() => import('./simon-memory/SimonMemoryGame.tsx').then((m) => ({ default: m.SimonMemoryGame })));
+const NumberMemoryGame = lazy(() => import('./number-memory/NumberMemoryGame.tsx').then((m) => ({ default: m.NumberMemoryGame })));
+const ColorSenseGame = lazy(() => import('./color-sense/ColorSenseGame.tsx').then((m) => ({ default: m.ColorSenseGame })));
+const AimTrainerGame = lazy(() => import('./aim-trainer/AimTrainerGame.tsx').then((m) => ({ default: m.AimTrainerGame })));
 import {
   LifeGameIcon,
   ReversiIcon,
@@ -680,6 +683,42 @@ export const GAMES: GameDefinition[] = [
     icon: LightsOutIcon,
     color: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-900/40',
     component: SimonMemoryGame,
+    isAvailable: true,
+  },
+  {
+    id: 'number-memory',
+    title: 'Number Memory',
+    titleJp: '瞬間数字記憶テスト',
+    category: 'puzzle',
+    description: '表示された数字を数秒で覚えて入力！正解するたびに桁数が増える限界記憶チャレンジ。',
+    badge: '検定',
+    icon: Puzzle2048Icon,
+    color: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-900/40',
+    component: NumberMemoryGame,
+    isAvailable: true,
+  },
+  {
+    id: 'color-sense',
+    title: 'Color Sense Test',
+    titleJp: '色彩感覚テスト',
+    category: 'casual',
+    description: '1つだけ微妙に色が違うマスを45秒以内に見つけ続けよう！目の解像度＆色彩ランクを測定。',
+    badge: '検定',
+    icon: ArColorHuntIcon,
+    color: 'bg-pink-50 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 border border-pink-200/60 dark:border-pink-900/40',
+    component: ColorSenseGame,
+    isAvailable: true,
+  },
+  {
+    id: 'aim-trainer',
+    title: 'Aim Trainer',
+    titleJp: 'エイムトレーナー',
+    category: 'action',
+    description: '25個の的を最速・正確に撃ち抜こう！平均反応速度（ms）と命中率（%）を計測するエイム練習ゲーム。',
+    badge: '検定',
+    icon: ArHunterIcon,
+    color: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900/40',
+    component: AimTrainerGame,
     isAvailable: true,
   },
 ];
