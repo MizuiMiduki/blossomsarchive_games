@@ -302,6 +302,7 @@ export class ZeroTrustP2P {
   // ホスト側: ゲストの応答コード (Answer) を適用してP2P直結を完了
   async completeHostConnection(answerCode: string): Promise<void> {
     if (!this.pc) throw new Error('接続が初期化されていません。');
+    if (this.pc.signalingState === 'stable') return;
 
     const answer = await decompressSdpAsync(answerCode);
     if (!answer) throw new Error('無効な応答コードです。');

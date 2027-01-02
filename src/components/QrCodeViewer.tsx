@@ -265,17 +265,23 @@ export const QrCameraScanner: Component<QrCameraScannerProps> = (props) => {
 
       // @ts-expect-error BarcodeDetector is not in all TS lib DOM definitions yet
       const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      let isDetecting = false;
+      let handled = false;
       timerId = window.setInterval(async () => {
-        if (!videoEl || videoEl.readyState < 2) return;
+        if (handled || isDetecting || !videoEl || videoEl.readyState < 2) return;
+        isDetecting = true;
         try {
           const codes = await detector.detect(videoEl);
-          if (codes && codes.length > 0 && codes[0].rawValue) {
+          if (!handled && codes && codes.length > 0 && codes[0].rawValue) {
+            handled = true;
             const val = String(codes[0].rawValue);
             stopScan();
             props.onScan(val);
           }
         } catch {
           // ignore frame detection error
+        } finally {
+          isDetecting = false;
         }
       }, 250);
     } catch {
