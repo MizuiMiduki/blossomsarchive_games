@@ -368,6 +368,30 @@ export const GAME_TRANSLATIONS: Record<string, Record<SupportedLang, LocalizedGa
     'zh-CN': { title: '空当接龙', titleSub: '策略纸牌接龙', description: '52张牌全明牌开局！善用4个空当中转格，并支持每日共通发牌挑战。' },
     'zh-TW': { title: '新接龍', titleSub: '策略紙牌接龍', description: '52張牌全明牌開局！善用4個空當中轉格，並支援每日共通發牌挑戰。' },
   },
+  'petal-snake': {
+    ja: { title: 'ネオン・スネーク', titleSub: '王道スネーク', description: 'ネオンのスネークを操り、赤いエサと金色ボーナスを食べて成長させる王道アーケード。スワイプ・キー両対応！' },
+    en: { title: 'Neon Snake', titleSub: 'Classic Arcade', description: 'Guide the glowing snake to eat apples and timed golden bonuses! Supports swipe, buttons, and arrow keys.' },
+    ru: { title: 'Неоновая змейка', titleSub: 'Классическая аркада', description: 'Управляйте светящейся змейкой, собирайте яблоки и золотые бонусы!' },
+    ko: { title: '네온 스네이크', titleSub: '클래식 아케이드', description: '네온 뱀을 조종해 먹이와 골드 보너스를 먹으며 성장시키는 정통 아케이드!' },
+    'zh-CN': { title: '霓虹贪吃蛇', titleSub: '经典街机', description: '操控霓虹小蛇吃掉红苹果与限时金色奖励，支持滑动与键盘操作！' },
+    'zh-TW': { title: '霓虹貪食蛇', titleSub: '經典街機', description: '操控霓虹小蛇吃掉紅蘋果與限時金色獎勵，支援滑動與鍵盤操作！' },
+  },
+  'flappy-petal': {
+    ja: { title: 'フラッピー・ペタル', titleSub: 'ワンタップアクション', description: 'タップまたはスペースキー1つで羽ばたき、柱の隙間をくぐり抜ける超シンプル・ワンタップアクション！' },
+    en: { title: 'Flappy Petal', titleSub: 'One-Tap Action', description: 'Tap or press Space to flap through the gaps! Simple, fast, and endlessly replayable.' },
+    ru: { title: 'Flappy Petal', titleSub: 'Экшн в одно касание', description: 'Нажимайте экран или пробел, чтобы пролетать между препятствиями!' },
+    ko: { title: '플래피 페탈', titleSub: '원탭 액션', description: '터치나 스페이스바 하나로 기둥 사이를 통과하는 중독성 강한 원탭 액션!' },
+    'zh-CN': { title: '飞翔花瓣', titleSub: '单指点击动作', description: '轻触屏幕或按空格键飞跃柱子缝隙！极简却令人上瘾的动作挑战。' },
+    'zh-TW': { title: '飛翔花瓣', titleSub: '單指點擊動作', description: '輕觸螢幕或按空白鍵飛越柱子縫隙！極簡卻令人上癮的動作挑戰。' },
+  },
+  'simon-memory': {
+    ja: { title: 'サイモン・メモリー', titleSub: '光と音の記憶トレ', description: '4色の光と音の順番を覚えて同じ順にタップする名作記憶ゲーム。「今日の1問」モードにも対応！' },
+    en: { title: 'Simon Memory', titleSub: 'Light & Sound Recall', description: 'Watch and listen to the 4-color sequence, then repeat it from memory. Includes Daily Challenge mode!' },
+    ru: { title: 'Саймон Мемори', titleSub: 'Тренировка памяти', description: 'Запоминайте последовательность цветов и звуков и повторяйте её. Есть режим дня!' },
+    ko: { title: '사이먼 메모리', titleSub: '빛과 소리 기억 게임', description: '4가지 색과 소리의 순서를 기억해 그대로 누르는 명작 두뇌 게임! 오늘의 1문제 지원.' },
+    'zh-CN': { title: '西蒙记忆挑战', titleSub: '声光顺序记忆', description: '记住4色灯光与声音的亮起顺序并依次点击！支持每日共通挑战模式。' },
+    'zh-TW': { title: '西蒙記憶挑戰', titleSub: '聲光順序記憶', description: '記住4色燈光與聲音的亮起順序並依序點擊！支援每日共通挑戰模式。' },
+  },
 };
 
 export function getLocalizedGame(

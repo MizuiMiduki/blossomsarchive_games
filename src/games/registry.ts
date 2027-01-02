@@ -45,6 +45,9 @@ const ReflexTestGame = lazy(() => import('./reflex-test/ReflexTestGame.tsx').the
 const BrickBreakerGame = lazy(() => import('./brick-breaker/BrickBreakerGame.tsx').then((m) => ({ default: m.BrickBreakerGame })));
 const PetalTetrisGame = lazy(() => import('./petal-tetris/PetalTetrisGame.tsx').then((m) => ({ default: m.PetalTetrisGame })));
 const PetalFreeCellGame = lazy(() => import('./petal-freecell/PetalFreeCellGame.tsx').then((m) => ({ default: m.PetalFreeCellGame })));
+const PetalSnakeGame = lazy(() => import('./petal-snake/PetalSnakeGame.tsx').then((m) => ({ default: m.PetalSnakeGame })));
+const FlappyPetalGame = lazy(() => import('./flappy-petal/FlappyPetalGame.tsx').then((m) => ({ default: m.FlappyPetalGame })));
+const SimonMemoryGame = lazy(() => import('./simon-memory/SimonMemoryGame.tsx').then((m) => ({ default: m.SimonMemoryGame })));
 import {
   LifeGameIcon,
   ReversiIcon,
@@ -641,6 +644,42 @@ export const GAMES: GameDefinition[] = [
     icon: SolitaireCardIcon,
     color: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-900/40',
     component: PetalFreeCellGame,
+    isAvailable: true,
+  },
+  {
+    id: 'petal-snake',
+    title: 'Neon Snake',
+    titleJp: 'ネオン・スネーク',
+    category: 'action',
+    description: 'ネオンのスネークを操り、赤いエサと金色ボーナスを食べて成長させる王道アーケード。スワイプ・キー両対応！',
+    badge: 'NEW',
+    icon: ItoToshiIcon,
+    color: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-900/40',
+    component: PetalSnakeGame,
+    isAvailable: true,
+  },
+  {
+    id: 'flappy-petal',
+    title: 'Flappy Petal',
+    titleJp: 'フラッピー・ペタル',
+    category: 'casual',
+    description: 'タップまたはスペースキー1つで羽ばたき、柱の隙間をくぐり抜ける超シンプル・ワンタップアクション！',
+    badge: 'NEW',
+    icon: DashRunnerIcon,
+    color: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900/40',
+    component: FlappyPetalGame,
+    isAvailable: true,
+  },
+  {
+    id: 'simon-memory',
+    title: 'Simon Memory',
+    titleJp: 'サイモン・メモリー',
+    category: 'puzzle',
+    description: '4色の光と音の順番を覚えて同じ順にタップする名作記憶ゲーム。「今日の1問」モードにも対応！',
+    badge: 'NEW',
+    icon: LightsOutIcon,
+    color: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-900/40',
+    component: SimonMemoryGame,
     isAvailable: true,
   },
 ];
