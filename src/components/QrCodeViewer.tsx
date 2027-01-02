@@ -1,4 +1,5 @@
 import { Component, Show, createSignal, createEffect, onCleanup } from 'solid-js';
+import { Portal } from '@solidjs/web';
 import { ZeroTrustP2P } from '../utils/p2p.ts';
 
 interface QrCodeViewerProps {
@@ -33,35 +34,37 @@ export const QrCodeViewer: Component<QrCodeViewerProps> = (props) => {
       </button>
 
       <Show when={zoomed()}>
-        <div
-          class="fixed inset-0 z-50 bg-slate-950/60 flex flex-col items-center justify-center p-4"
-          onClick={() => setZoomed(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="QRコード拡大表示"
-        >
+        <Portal>
           <div
-            class="bg-white p-4 rounded-3xl shadow-2xl flex flex-col items-center gap-3 max-w-sm w-full"
-            onClick={(e) => e.stopPropagation()}
+            class="fixed inset-0 z-50 bg-slate-950/60 flex flex-col items-center justify-center p-4"
+            onClick={() => setZoomed(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="QRコード拡大表示"
           >
-            <img
-              src={props.src}
-              alt={props.alt || 'P2P QR Code Zoomed'}
-              class="w-full aspect-square block"
-              style={{ 'image-rendering': 'pixelated' }}
-            />
-            <p class="text-xs font-bold text-slate-700 text-center">
-              スマホのカメラを向けて読み取ってください
-            </p>
-            <button
-              type="button"
-              onClick={() => setZoomed(false)}
-              class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm cursor-pointer"
+            <div
+              class="bg-white p-4 rounded-3xl shadow-2xl flex flex-col items-center gap-3 max-w-sm w-full"
+              onClick={(e) => e.stopPropagation()}
             >
-              閉じる
-            </button>
+              <img
+                src={props.src}
+                alt={props.alt || 'P2P QR Code Zoomed'}
+                class="w-full aspect-square block"
+                style={{ 'image-rendering': 'pixelated' }}
+              />
+              <p class="text-xs font-bold text-slate-700 text-center">
+                スマホのカメラを向けて読み取ってください
+              </p>
+              <button
+                type="button"
+                onClick={() => setZoomed(false)}
+                class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm cursor-pointer"
+              >
+                閉じる
+              </button>
+            </div>
           </div>
-        </div>
+        </Portal>
       </Show>
     </>
   );
@@ -295,19 +298,21 @@ export const QrCameraScanner: Component<QrCameraScannerProps> = (props) => {
           <p class="text-[11px] text-rose-500 mt-1 text-center">{scanError()}</p>
         </Show>
         <Show when={scanning()}>
-          <div class="fixed inset-0 z-50 bg-slate-950/60 flex flex-col items-center justify-center p-4">
-            <div class="w-full max-w-sm bg-slate-900 rounded-3xl p-4 flex flex-col items-center gap-3 border border-slate-700">
-              <video ref={videoEl} playsinline muted class="w-full rounded-2xl bg-black aspect-square object-cover" />
-              <p class="text-xs text-slate-200 font-bold">枠内に相手のQRコードを映してください</p>
-              <button
-                type="button"
-                onClick={stopScan}
-                class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm cursor-pointer"
-              >
-                キャンセル
-              </button>
+          <Portal>
+            <div class="fixed inset-0 z-50 bg-slate-950/60 flex flex-col items-center justify-center p-4">
+              <div class="w-full max-w-sm bg-slate-900 rounded-3xl p-4 flex flex-col items-center gap-3 border border-slate-700">
+                <video ref={videoEl} playsinline muted class="w-full rounded-2xl bg-black aspect-square object-cover" />
+                <p class="text-xs text-slate-200 font-bold">枠内に相手のQRコードを映してください</p>
+                <button
+                  type="button"
+                  onClick={stopScan}
+                  class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm cursor-pointer"
+                >
+                  キャンセル
+                </button>
+              </div>
             </div>
-          </div>
+          </Portal>
         </Show>
       </div>
     </Show>

@@ -42,8 +42,74 @@ export function extractCodeFromInput(raw: string): string {
   return trimmed;
 }
 
-// SDPをコンパクトな文字列に圧縮 (deflate-raw対応ブラウザでは約1/3に圧縮)
+// DataChannel専用SDPから最小限の接続情報だけを抽出して超圧縮 (QRコードを大きく読みやすくする)
+function packMinimalDataChannelSdp(sdp: RTCSessionDescriptionInit): string | null {
+  if (!sdp.sdp || (sdp.type !== 'offer' && sdp.type !== 'answer')) return null;
+  const lines = sdp.sdp.split(/\r?\n/);
+  const ufrag = lines.find((l) => l.startsWith('a=ice-ufrag:'))?.slice(12);
+  const pwd = lines.find((l) => l.startsWith('a=ice-pwd:'))?.slice(10);
+  const fp = lines.find((l) => l.startsWith('a=fingerprint:sha-256 '))?.slice(22);
+  const setup = lines.find((l) => l.startsWith('a=setup:'))?.slice(8) || (sdp.type === 'offer' ? 'actpass' : 'active');
+  if (!ufrag || !pwd || !fp) return null;
+
+  // UDP candidate のみ最大3件（srflx優先 + host）に絞る
+  const allCands = lines
+    .filter((l) => l.startsWith('a=candidate:') && l.toLowerCase().includes(' udp '))
+    .map((l) => l.slice(12).split(' generation ')[0]);
+  const srflx = allCands.filter((c) => c.includes(' typ srflx'));
+  const host = allCands.filter((c) => c.includes(' typ host'));
+  const cands = [...srflx.slice(0, 2), ...host.slice(0, 2)].slice(0, 3);
+
+  return JSON.stringify([sdp.type === 'offer' ? 0 : 1, ufrag, pwd, fp.replace(/:/g, ''), setup, cands]);
+}
+
+function unpackMinimalDataChannelSdp(jsonStr: string): RTCSessionDescriptionInit | null {
+  try {
+    const arr = JSON.parse(jsonStr);
+    if (!Array.isArray(arr) || arr.length < 6) return null;
+    const [t, ufrag, pwd, fpHex, setup, cands] = arr as [number, string, string, string, string, string[]];
+    const fpPairs = fpHex.match(/.{2}/g);
+    if (!fpPairs) return null;
+    const fp = fpPairs.join(':');
+    const candLines = (Array.isArray(cands) ? cands : []).map((c) => `a=candidate:${c}`);
+    const sdp = [
+      'v=0',
+      'o=- 0 2 IN IP4 127.0.0.1',
+      's=-',
+      't=0 0',
+      'a=group:BUNDLE 0',
+      'a=msid-semantic: WMS',
+      'm=application 9 UDP/DTLS/SCTP webrtc-datachannel',
+      'c=IN IP4 0.0.0.0',
+      `a=ice-ufrag:${ufrag}`,
+      `a=ice-pwd:${pwd}`,
+      'a=ice-options:trickle',
+      `a=fingerprint:sha-256 ${fp}`,
+      `a=setup:${setup}`,
+      'a=mid:0',
+      'a=sctp-port:5000',
+      'a=max-message-size:262144',
+      ...candLines,
+      '',
+    ].join('\r\n');
+    return { type: t === 0 ? 'offer' : 'answer', sdp };
+  } catch {
+    return null;
+  }
+}
+
+// SDPをコンパクトな文字列に圧縮 (最小SDP + deflate-rawで約1/4〜1/5に圧縮)
 export async function compressSdpAsync(sdp: RTCSessionDescriptionInit): Promise<string> {
+  const minimal = packMinimalDataChannelSdp(sdp);
+  if (minimal && typeof CompressionStream !== 'undefined') {
+    try {
+      const stream = new Blob([minimal]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      const buf = await new Response(stream).arrayBuffer();
+      return 's:' + toBase64Url(new Uint8Array(buf));
+    } catch {
+      // フォールバック
+    }
+  }
   const json = JSON.stringify(sdp);
   if (typeof CompressionStream !== 'undefined') {
     try {
@@ -60,6 +126,17 @@ export async function compressSdpAsync(sdp: RTCSessionDescriptionInit): Promise<
 // 圧縮文字列または従来Base64からSDPを復元
 export async function decompressSdpAsync(encoded: string): Promise<RTCSessionDescriptionInit | null> {
   const code = extractCodeFromInput(encoded);
+  if (code.startsWith('s:') && typeof DecompressionStream !== 'undefined') {
+    try {
+      const bytes = fromBase64Url(code.slice(2));
+      const stream = new Blob([bytes as unknown as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const minimalJson = await new Response(stream).text();
+      const restored = unpackMinimalDataChannelSdp(minimalJson);
+      if (restored) return restored;
+    } catch {
+      return null;
+    }
+  }
   if (code.startsWith('z:') && typeof DecompressionStream !== 'undefined') {
     try {
       const bytes = fromBase64Url(code.slice(2));

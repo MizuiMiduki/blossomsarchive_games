@@ -503,7 +503,7 @@ export const ReversiGame: Component = () => {
     >
       {/* P2P 接続パネル (P2P対戦モード時のみ表示) */}
       <Show when={playMode() === 'p2p' && p2pStatus() !== 'connected'}>
-        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-emerald-200 dark:border-emerald-950 mb-3 text-xs animate-in fade-in">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-emerald-200 dark:border-emerald-950 mb-3 text-xs">
           <div class="flex items-center justify-between mb-3 border-b border-slate-100 dark:border-slate-800 pb-2">
             <span class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
               <span>ゼロトラスト P2P 接続</span>
@@ -656,7 +656,8 @@ export const ReversiGame: Component = () => {
         </div>
       </Show>
 
-      {/* スコア & 手番情報 */}
+      {/* スコア & 手番情報 ＆ 盤面（P2P接続待機中はロビーに集中できるよう非表示） */}
+      <Show when={playMode() === 'npc' || p2pStatus() === 'connected'}>
       <div class="w-full max-w-md flex items-center justify-between px-3 py-2 bg-white/80 dark:bg-slate-900/80 rounded-2xl border border-rose-100 dark:border-slate-800 shadow-xs mb-2 sm:mb-3">
         {/* 黒 (紅椿) */}
         <div
@@ -756,6 +757,7 @@ export const ReversiGame: Component = () => {
           </For>
         </div>
       </div>
+      </Show>
     </GameShell>
   );
 };
