@@ -1,6 +1,6 @@
 import { Component, Show, createSignal, createEffect, onCleanup } from 'solid-js';
 import { Portal } from '@solidjs/web';
-import { ZeroTrustP2P } from '../utils/p2p.ts';
+import { ZeroTrustP2P, getCustomIceConfig, saveCustomIceConfig } from '../utils/p2p.ts';
 import { useModalBackButton } from '../utils/backHandler.ts';
 
 interface QrCodeViewerProps {
@@ -218,6 +218,88 @@ export const P2pCodeInputBlock: Component<P2pCodeInputBlockProps> = (props) => {
         <p class="text-[11px] text-rose-500">{pasteErr()}</p>
       </Show>
     </div>
+  );
+};
+
+/**
+ * オンライン（別回線・4G/5G）対戦用にユーザー自身のSTUN/TURNサーバーを設定する折りたたみパネル
+ */
+export const CustomIceSettings: Component = () => {
+  const initial = getCustomIceConfig();
+  const [urls, setUrls] = createSignal(initial?.urls || '');
+  const [username, setUsername] = createSignal(initial?.username || '');
+  const [credential, setCredential] = createSignal(initial?.credential || '');
+  const [savedNotice, setSavedNotice] = createSignal('');
+
+  const handleSave = () => {
+    saveCustomIceConfig({
+      urls: urls().trim(),
+      username: username().trim() || undefined,
+      credential: credential().trim() || undefined,
+    });
+    setSavedNotice(urls().trim() ? '設定を保存しました（次回接続から有効）' : 'ローカル専用に戻しました');
+    setTimeout(() => setSavedNotice(''), 2500);
+  };
+
+  const handleReset = () => {
+    setUrls('');
+    setUsername('');
+    setCredential('');
+    saveCustomIceConfig(null);
+    setSavedNotice('ローカル専用（同一Wi-Fi）に戻しました');
+    setTimeout(() => setSavedNotice(''), 2500);
+  };
+
+  return (
+    <details class="w-full mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-left">
+      <summary class="text-[11px] font-bold text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+        ⚙️ 4G/別回線用: 自前STUN/TURN設定（上級者向け）
+      </summary>
+      <div class="flex flex-col gap-1.5 mt-2 text-[11px]">
+        <input
+          type="text"
+          placeholder="STUN/TURN URL (例: turn:example.com:3478)"
+          value={urls()}
+          onInput={(e) => setUrls(e.currentTarget.value)}
+          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent font-mono"
+        />
+        <div class="grid grid-cols-2 gap-1.5">
+          <input
+            type="text"
+            placeholder="Username (任意)"
+            value={username()}
+            onInput={(e) => setUsername(e.currentTarget.value)}
+            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent font-mono"
+          />
+          <input
+            type="password"
+            placeholder="Credential (任意)"
+            value={credential()}
+            onInput={(e) => setCredential(e.currentTarget.value)}
+            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent font-mono"
+          />
+        </div>
+        <div class="flex gap-1.5">
+          <button
+            type="button"
+            onClick={handleSave}
+            class="flex-1 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold cursor-pointer"
+          >
+            保存
+          </button>
+          <button
+            type="button"
+            onClick={handleReset}
+            class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold cursor-pointer"
+          >
+            リセット
+          </button>
+        </div>
+        <Show when={savedNotice()}>
+          <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">{savedNotice()}</p>
+        </Show>
+      </div>
+    </details>
   );
 };
 

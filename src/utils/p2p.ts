@@ -53,14 +53,15 @@ function packMinimalDataChannelSdp(sdp: RTCSessionDescriptionInit): string | nul
   const mid = lines.find((l) => l.startsWith('a=mid:'))?.slice(6) || '0';
   if (!ufrag || !pwd || !fp) return null;
 
-  // UDP candidate（srflx + host）を最大6件まで保持（複数NIC環境でWi-Fi候補を落とさないため）
+  // UDP candidate（relay + srflx + host）を最大6件まで保持
   const allCands = lines
     .filter((l) => l.startsWith('a=candidate:') && l.toLowerCase().includes(' udp '))
     .map((l) => l.slice(12));
+  const relay = allCands.filter((c) => c.includes(' typ relay'));
   const srflx = allCands.filter((c) => c.includes(' typ srflx'));
   const ipv4Host = allCands.filter((c) => c.includes(' typ host') && !c.includes('.local') && !c.includes(':'));
   const otherHost = allCands.filter((c) => c.includes(' typ host') && (c.includes('.local') || c.includes(':')));
-  const cands = [...srflx.slice(0, 3), ...ipv4Host.slice(0, 2), ...otherHost.slice(0, 3)].slice(0, 6);
+  const cands = [...relay.slice(0, 2), ...srflx.slice(0, 2), ...ipv4Host.slice(0, 2), ...otherHost.slice(0, 2)].slice(0, 6);
 
   return JSON.stringify([sdp.type === 'offer' ? 0 : 1, ufrag, pwd, fp.replace(/:/g, ''), setup, cands, mid]);
 }
@@ -182,6 +183,54 @@ export function decompressSdp(encoded: string): RTCSessionDescriptionInit | null
   }
 }
 
+export interface CustomIceConfig {
+  urls: string;
+  username?: string;
+  credential?: string;
+}
+
+const CUSTOM_ICE_STORAGE_KEY = 'ba_custom_ice_config';
+
+export function getCustomIceConfig(): CustomIceConfig | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_ICE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CustomIceConfig;
+    if (!parsed || typeof parsed.urls !== 'string' || !parsed.urls.trim()) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCustomIceConfig(config: CustomIceConfig | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!config || !config.urls.trim()) {
+      window.localStorage.removeItem(CUSTOM_ICE_STORAGE_KEY);
+      return;
+    }
+    window.localStorage.setItem(CUSTOM_ICE_STORAGE_KEY, JSON.stringify(config));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getActiveIceServers(): RTCIceServer[] {
+  const custom = getCustomIceConfig();
+  if (!custom) return [];
+  const urls = custom.urls
+    .split(',')
+    .map((u) => u.trim())
+    .filter(Boolean);
+  if (urls.length === 0) return [];
+  const entry: RTCIceServer = { urls };
+  if (custom.username?.trim()) entry.username = custom.username.trim();
+  if (custom.credential?.trim()) entry.credential = custom.credential.trim();
+  return [entry];
+}
+
 export class ZeroTrustP2P {
   private pc: RTCPeerConnection | null = null;
   private dc: RTCDataChannel | null = null;
@@ -192,24 +241,21 @@ export class ZeroTrustP2P {
   }
 
   private createPeerConnection(): RTCPeerConnection {
+    // デフォルトは同一ネットワーク内完結 (iceServers: [])。ユーザーが自前STUN/TURNを設定した場合のみ使用。
     const pc = new RTCPeerConnection({
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' },
-      ],
+      iceServers: getActiveIceServers(),
     });
     pc.oniceconnectionstatechange = () => {
       if (pc.iceConnectionState === 'failed') {
         this.events.onError(
-          'P2P接続に失敗しました。モバイル回線同士など通信制限のある環境では接続できない場合があります。同じWi-Fi等でお試しください。'
+          '同一Wi-Fi内での接続に失敗しました。同じ通常Wi-Fiに接続しているか確認してください（別回線・4G/5Gでの対戦には自前のSTUN/TURN設定が必要です）。'
         );
       }
     };
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'failed') {
         this.events.onError(
-          'P2P接続がタイムアウトしました。同じWi-Fiに接続するか、再試行してください。'
+          '接続がタイムアウトしました。同じWi-Fiに接続するか、別回線の場合は自前STUN/TURNを設定してください。'
         );
       }
     };

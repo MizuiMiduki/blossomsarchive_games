@@ -1,6 +1,6 @@
 import { Component, createSignal, onSettled, For, Show, createMemo } from 'solid-js';
 import { GameShell } from '../../components/GameShell.tsx';
-import { QrCodeViewer, QrCameraScanner } from '../../components/QrCodeViewer.tsx';
+import { QrCodeViewer, QrCameraScanner, CustomIceSettings } from '../../components/QrCodeViewer.tsx';
 import { sound } from '../../utils/sound.ts';
 import {
   Player,
@@ -532,7 +532,7 @@ export const ReversiGame: Component = () => {
           <Show when={p2pStatus() === 'idle'}>
             <div class="flex flex-col gap-2">
               <p class="text-slate-500 text-[11px] leading-relaxed">
-                中央サーバーを一切介さず、ブラウザ同士が直接P2P通信で接続します。
+                同じWi-Fi内の端末同士で直接P2P接続します（別回線・4G/5Gで対戦する場合は下の設定から自前のSTUN/TURNサーバーを指定できます）。
               </p>
               <div class="grid grid-cols-2 gap-2 mt-1">
                 <button
@@ -669,6 +669,7 @@ export const ReversiGame: Component = () => {
           <Show when={p2pErrorMessage()}>
             <div class="text-[11px] font-bold text-rose-500 mt-2 text-center">{p2pErrorMessage()}</div>
           </Show>
+          <CustomIceSettings />
         </div>
       </Show>
 
