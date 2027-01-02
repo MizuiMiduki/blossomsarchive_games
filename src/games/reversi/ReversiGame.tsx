@@ -123,8 +123,8 @@ export const ReversiGame: Component = () => {
     try {
       await p2pInstance.completeHostConnection(hostInputAnswer().trim());
       sound.playPop(500);
-    } catch {
-      setP2pErrorMessage('応答コードの適用に失敗しました。コードを確認してください。');
+    } catch (err: any) {
+      setP2pErrorMessage(`応答コードの適用に失敗しました: ${err?.message || 'コードを確認してください。'}`);
     }
   };
 

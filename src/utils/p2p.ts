@@ -50,6 +50,7 @@ function packMinimalDataChannelSdp(sdp: RTCSessionDescriptionInit): string | nul
   const pwd = lines.find((l) => l.startsWith('a=ice-pwd:'))?.slice(10);
   const fp = lines.find((l) => l.startsWith('a=fingerprint:sha-256 '))?.slice(22);
   const setup = lines.find((l) => l.startsWith('a=setup:'))?.slice(8) || (sdp.type === 'offer' ? 'actpass' : 'active');
+  const mid = lines.find((l) => l.startsWith('a=mid:'))?.slice(6) || '0';
   if (!ufrag || !pwd || !fp) return null;
 
   // UDP candidate のみ最大3件（srflx優先 + host）に絞る
@@ -60,14 +61,15 @@ function packMinimalDataChannelSdp(sdp: RTCSessionDescriptionInit): string | nul
   const host = allCands.filter((c) => c.includes(' typ host'));
   const cands = [...srflx.slice(0, 2), ...host.slice(0, 2)].slice(0, 3);
 
-  return JSON.stringify([sdp.type === 'offer' ? 0 : 1, ufrag, pwd, fp.replace(/:/g, ''), setup, cands]);
+  return JSON.stringify([sdp.type === 'offer' ? 0 : 1, ufrag, pwd, fp.replace(/:/g, ''), setup, cands, mid]);
 }
 
 function unpackMinimalDataChannelSdp(jsonStr: string): RTCSessionDescriptionInit | null {
   try {
     const arr = JSON.parse(jsonStr);
     if (!Array.isArray(arr) || arr.length < 6) return null;
-    const [t, ufrag, pwd, fpHex, setup, cands] = arr as [number, string, string, string, string, string[]];
+    const [t, ufrag, pwd, fpHex, setup, cands, midRaw] = arr as [number, string, string, string, string, string[], string?];
+    const mid = midRaw || '0';
     const fpPairs = fpHex.match(/.{2}/g);
     if (!fpPairs) return null;
     const fp = fpPairs.join(':');
@@ -77,7 +79,7 @@ function unpackMinimalDataChannelSdp(jsonStr: string): RTCSessionDescriptionInit
       'o=- 0 2 IN IP4 127.0.0.1',
       's=-',
       't=0 0',
-      'a=group:BUNDLE 0',
+      `a=group:BUNDLE ${mid}`,
       'a=msid-semantic: WMS',
       'm=application 9 UDP/DTLS/SCTP webrtc-datachannel',
       'c=IN IP4 0.0.0.0',
@@ -86,7 +88,7 @@ function unpackMinimalDataChannelSdp(jsonStr: string): RTCSessionDescriptionInit
       'a=ice-options:trickle',
       `a=fingerprint:sha-256 ${fp}`,
       `a=setup:${setup}`,
-      'a=mid:0',
+      `a=mid:${mid}`,
       'a=sctp-port:5000',
       'a=max-message-size:262144',
       ...candLines,
