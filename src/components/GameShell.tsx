@@ -46,6 +46,7 @@ interface GameShellProps {
   onRestart: () => void;
   onNextStage?: () => void;
   nextStageLabel?: string;
+  shareSummary?: string;
   children: JSX.Element;
   extraControls?: JSX.Element;
 }
@@ -87,9 +88,10 @@ export const GameShell: Component<GameShellProps> = (props) => {
     trackEvent('share_click', { game_id: props.id, score: props.score ?? 0, is_victory: Boolean(props.isVictory) });
     const gameTitle = localizedMeta().title;
     const title = `${gameTitle} - BlossomsArchive Games`;
-    const scoreText = props.score !== undefined ? ` [${t('score')}: ${props.score}]` : '';
-    const resultText = props.isVictory ? ` ${t('victory')}` : '';
-    const text = `${gameTitle}${scoreText}${resultText}\nBlossomsArchive Games - Web Mini Games\n`;
+    const summaryLine = props.shareSummary ? ` - ${props.shareSummary}` : '';
+    const scoreText = !props.shareSummary && props.score !== undefined ? ` [${t('score')}: ${props.score}]` : '';
+    const resultText = !props.shareSummary && props.isVictory ? ` ${t('victory')}` : '';
+    const text = `${gameTitle}${summaryLine}${scoreText}${resultText}\n#BlossomsArchiveGames\n`;
     const url = typeof window !== 'undefined' ? window.location.href : '';
 
     if (typeof navigator !== 'undefined' && navigator.share) {

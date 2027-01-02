@@ -103,6 +103,7 @@ export const NumberMemoryGame: Component = () => {
       isGameOver={phase() === 'wrong'}
       gameOverTitle={`記録: ${bestDigits()}桁 (${getRank(bestDigits())})`}
       gameOverMessage={`正解: ${targetNum()} / 入力: ${guess()}`}
+      shareSummary={`記録 ${bestDigits()}桁 (${getRank(bestDigits())})`}
       onRestart={restart}
       instructions={instructions}
     >

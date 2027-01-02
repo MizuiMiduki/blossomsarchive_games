@@ -116,6 +116,7 @@ export const ReflexTestGame: Component = () => {
       isVictory={phase() === 'done'}
       victoryTitle={`平均 ${avgMs()} ms (${getRank(avgMs()).label})`}
       victoryMessage={`最速: ${times().length > 0 ? Math.min(...times()) : 0} ms`}
+      shareSummary={avgMs() > 0 ? `平均 ${avgMs()} ms (${getRank(avgMs()).label})` : undefined}
       onRestart={restart}
       instructions={instructions}
     >

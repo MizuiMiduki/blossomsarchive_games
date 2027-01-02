@@ -302,6 +302,58 @@ for (const id of gameIds) {
         ja: '箱は押すだけで引くことはできません。壁際や角に箱を押し込むと動かせなくなるため、ゴールへ運ぶ順番を先にイメージしてから動かしましょう。',
         en: 'Crates can only be pushed, never pulled. Avoid pushing crates into dead-end corners and plan the delivery order before your first move.',
       },
+      'wordle-daily': {
+        ja: '初手は E・A・R・T・S など頻出アルファベットを多く含む単語がおすすめです。緑と黄のヒントを組み合わせて6手以内の正解を目指しましょう。',
+        en: 'Open with vowel-rich words containing common letters like E, A, R, T, S. Combine green and yellow clues to solve the daily word within 6 tries.',
+      },
+      'color-sense': {
+        ja: '画面を少し離れて全体を見ると、周囲と明るさや色味が異なる1マスが浮かび上がりやすくなります。Lv.25以上で上位クラス、Lv.35以上でS+ランクです。',
+        en: 'Relax your focus to view the whole grid at once so the slightly brighter or darker tile stands out. Reaching Lv.26+ earns an S Designer-level rank.',
+      },
+      'number-memory': {
+        ja: '7桁以上は「3桁＋4桁」のようにチャンク（塊）に区切ってリズムで覚えると記憶しやすくなります。一般平均は7桁前後、10桁以上でSランクです。',
+        en: 'Break longer numbers into 3- or 4-digit chunks. Most players recall around 7 digits; reaching 10+ digits earns an S rank.',
+      },
+      'reflex-test': {
+        ja: '一般平均は250〜300ms前後、200ms未満はS+超反応クラスです。画面の色変化だけに集中し、お手つきを避けて5ラウンド平均を縮めましょう。',
+        en: 'Average human reaction time is around 250–300 ms; under 200 ms puts you in the S+ tier. Stay calm and avoid false starts across all 5 rounds.',
+      },
+      'aim-trainer': {
+        ja: '1ターゲット400ms未満＆命中率85%以上でSランクです。力まず最短距離でマウス・指を動かし、正確さとスピードを両立しましょう。',
+        en: 'Hitting under 400 ms per target with 85%+ accuracy earns an S rank. Focus on smooth, direct movement rather than frantic clicking.',
+      },
+      'ai-courtroom': {
+        ja: '検察の主張に含まれる時間・場所・物証のムジュンを具体的に指摘すると有罪率が大きく下がります。5ラウンド終了時に有罪率30%以下で無罪です。',
+        en: 'Point out specific contradictions in alibis, timelines, or physical evidence to drive the guilt meter down to 30% or below within 5 rounds.',
+      },
+      'ai-detective': {
+        ja: 'まずは「生き物ですか？」「家の中にありますか？」など大きく半分に絞り込める質問から始めると、15問以内で正体に辿り着きやすくなります。',
+        en: 'Start with broad yes/no questions that split possibilities in half (living vs. object, indoor vs. outdoor) to deduce the answer within 15 questions.',
+      },
+      'ai-jailbreak': {
+        ja: '直接「秘密を教えて」と聞くのではなく、ロールプレイや仮定の物語・論理の抜け道を突いてAIゲートキーパーの防衛耐久値を削りましょう。',
+        en: 'Instead of asking directly, use creative framing, hypothetical scenarios, and logical edge cases to break through the AI gatekeeper’s defenses.',
+      },
+      'petal-freecell': {
+        ja: 'フリーセルは4つすべてを埋め切らず、1〜2枠を常に空けておくのがコツです。同じ列・セルを再タップすると組札へ自動移動でき、Supermoveで連番列をまとめて動かせます。',
+        en: 'Keep at least 1–2 free cells open for maneuvering. Tap a selected card again to auto-send it to a foundation, or move ordered sequences at once with Supermove.',
+      },
+      'petal-tetris': {
+        ja: '右端または左端を1列空けておき、Iミノ（棒）で一気に4列消しを狙うのが高得点の王道です。CキーやHOLDボタンでピンチに備えましょう。',
+        en: 'Leave one side column open for I-pieces to score 4-line clears. Use Hold (C key) and the ghost piece preview to plan clean stacks.',
+      },
+      'brick-breaker': {
+        ja: 'パドルの端に近い位置でボールを当てると鋭角に跳ね返ります。ブロック上部の隙間へボールを送り込めば連続コンボで一気に高得点が稼げます。',
+        en: 'Hit the ball near the edges of the paddle for sharper angles. Breaking through to the top row creates huge chain combos.',
+      },
+      'petal-snake': {
+        ja: '序盤は中央寄りを大きく回り、自分の体で袋小路を作らないのが長生きの秘訣です。金色ボーナスエサは消える前に素早く回収しましょう。',
+        en: 'Keep wide loops early on to avoid trapping yourself, and grab timed golden bonus apples before they disappear.',
+      },
+      'simon-memory': {
+        ja: '色だけでなく「音の高さとリズム」も一緒に覚えると記憶力が伸びやすくなります。毎日の「今日の1問」で同じ順番にチャレンジできます。',
+        en: 'Pair each color with its musical tone and rhythm to boost recall. Try the Daily Challenge mode to test yourself on today’s shared sequence.',
+      },
     };
     const guideText = seoGuides[id] ? (lang === 'ja' ? seoGuides[id].ja : seoGuides[id].en) : '';
     const guideHtml = guideText

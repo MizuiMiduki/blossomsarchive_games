@@ -235,9 +235,22 @@ export const Home: Component = () => {
     return picks;
   });
 
-  // 連続プレイ記録（ストリーク）
+  // 連続プレイ記録（ストリーク） & 本日のデイリーチャレンジ進捗
   const streakCount = () => appData().streak?.current || 0;
   const bestStreak = () => appData().streak?.best || 0;
+
+  const DAILY_CHALLENGE_IDS = ['wordle-daily', 'sudoku', 'minesweeper', 'simon-memory'] as const;
+  const dailyChallengeGames = createMemo(() =>
+    DAILY_CHALLENGE_IDS.map((id) => GAMES.find((g) => g.id === id)).filter((g): g is (typeof GAMES)[number] => Boolean(g))
+  );
+  const isPlayedToday = (gameId: string) => {
+    const last = appData().stats[gameId]?.lastPlayedAt || 0;
+    if (!last) return false;
+    const d = new Date(last);
+    const now = new Date();
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  };
+  const dailyCompletedCount = () => dailyChallengeGames().filter((g) => isPlayedToday(g.id)).length;
 
   // データ同期モーダルを開く
   const handleOpenDataModal = async () => {
@@ -424,12 +437,59 @@ export const Home: Component = () => {
         {/* ヒーロー直下 AdSense 広告エリア */}
         <AdSense slot={HOME_TOP_AD_SLOT} class="my-6" />
 
-        {/* 今日のピックアップ（デイリーおすすめ3選） */}
+        {/* 今日のピックアップ ＆ デイリー4問チャレンジ */}
         <Show when={!searchQuery().trim() && selectedCategory() === 'all'}>
           <section class="mb-6">
-            <div class="flex items-center justify-between mb-2.5 px-1">
+            <div class="flex items-center justify-between mb-2.5 px-1 gap-2 flex-wrap">
               <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-amber-500" />
+                <span>{getLang() === 'ja' ? '今日のデイリーチャレンジ' : 'Daily Challenge'}</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold tabular-nums">
+                  {dailyCompletedCount()} / {dailyChallengeGames().length}
+                </span>
+              </h2>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+              <For each={dailyChallengeGames()}>
+                {(dc) => {
+                  const DcIcon = dc.icon;
+                  const done = () => isPlayedToday(dc.id);
+                  return (
+                    <Link
+                      href={`/game/${dc.id}`}
+                      onClick={() => {
+                        sound.playPop(500);
+                        trackEvent('daily_challenge_click', { game_id: dc.id });
+                      }}
+                      class={`flex items-center gap-2.5 p-2.5 rounded-2xl border ba-card transition-all duration-150 hover:-translate-y-0.5 ${
+                        done()
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200/60 dark:border-emerald-900/40'
+                          : 'bg-white/90 dark:bg-slate-900/85 border-amber-200/70 dark:border-amber-900/50 hover:border-amber-300 dark:hover:border-amber-700'
+                      }`}
+                    >
+                      <div class={`w-9 h-9 rounded-xl ${dc.color} flex items-center justify-center shrink-0 shadow-2xs`}>
+                        <DcIcon size={18} />
+                      </div>
+                      <div class="min-w-0 flex-1 text-left">
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate flex items-center gap-1">
+                          <span class="truncate">{getLocalizedGame(dc.id, dc).title}</span>
+                          <Show when={done()}>
+                            <span class="text-emerald-600 dark:text-emerald-400 shrink-0">✓</span>
+                          </Show>
+                        </div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          {getLang() === 'ja' ? (done() ? '本日プレイ済み' : '今日の1問に挑戦') : done() ? 'Played today' : 'Play Daily'}
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                }}
+              </For>
+            </div>
+
+            <div class="flex items-center justify-between mb-2.5 px-1">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-500" />
                 <span>{getLang() === 'ja' ? '今日のピックアップ' : "Today's Picks"}</span>
               </h2>
             </div>

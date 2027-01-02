@@ -106,6 +106,7 @@ export const ColorSenseGame: Component = () => {
       isGameOver={isGameOver()}
       gameOverTitle={`Lv.${level()} (${getEyeRank(level())})`}
       gameOverMessage={`見分けた回数: ${level() - 1}回`}
+      shareSummary={`Lv.${level()} (${getEyeRank(level())})`}
       onRestart={start}
       instructions={instructions}
       extraControls={

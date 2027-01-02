@@ -94,6 +94,7 @@ export const AimTrainerGame: Component = () => {
       isVictory={phase() === 'done'}
       victoryTitle={`平均 ${avgMs()} ms (${getAimRank(avgMs(), accuracy())})`}
       victoryMessage={`命中率: ${accuracy()}% (${TOTAL_TARGETS}ターゲット)`}
+      shareSummary={phase() === 'done' ? `平均 ${avgMs()} ms / 命中率 ${accuracy()}% (${getAimRank(avgMs(), accuracy())})` : undefined}
       onRestart={restart}
       instructions={instructions}
       extraControls={
