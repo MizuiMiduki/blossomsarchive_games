@@ -487,6 +487,101 @@ export const Home: Component = () => {
               </For>
             </div>
 
+            {/* 6種目総合 能力診断カード (回遊・連続プレイ促進) */}
+            {(() => {
+              const benchIds = ['reflex-test', 'cps-test', 'aim-trainer', 'math-sprint', 'flash-memory', 'number-touch'];
+              const benchGames = benchIds
+                .map((id) => GAMES.find((g) => g.id === id))
+                .filter((g): g is NonNullable<typeof g> => !!g);
+              const clearedCount = () =>
+                benchGames.filter((g) => (appData().stats[g.id]?.playCount || 0) > 0).length;
+              const overallRank = () => {
+                const c = clearedCount();
+                if (c === 6) return 'S';
+                if (c >= 4) return 'A';
+                if (c >= 2) return 'B';
+                return 'C';
+              };
+              const shareBenchmark = async () => {
+                const text =
+                  getLang() === 'ja'
+                    ? `【Blossoms Games 6種目総合診断】達成: ${clearedCount()}/6種目（総合ランク ${overallRank()}）！反射神経・連打・エイム・暗算・瞬間記憶・早押しに挑戦しよう！ https://games.blossomsarchive.com/`
+                    : `Blossoms Games 6-Event Benchmark: ${clearedCount()}/6 completed (Rank ${overallRank()})! https://games.blossomsarchive.com/`;
+                if (typeof navigator !== 'undefined' && navigator.share) {
+                  try {
+                    await navigator.share({ title: 'Blossoms Games Benchmark', text });
+                    return;
+                  } catch {
+                    // fallback
+                  }
+                }
+                if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                  navigator.clipboard.writeText(text).catch(() => {});
+                }
+              };
+              return (
+                <div class="mb-5 p-3.5 rounded-3xl bg-white/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                  <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-indigo-500" />
+                      <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                        {getLang() === 'ja' ? '6種目総合 能力診断' : '6-Event Benchmark'}
+                      </h2>
+                      <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold tabular-nums">
+                        {clearedCount()} / 6 · Rank {overallRank()}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={shareBenchmark}
+                      class="px-2.5 py-1 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[10px] font-bold cursor-pointer active:scale-95"
+                    >
+                      {getLang() === 'ja' ? '結果をシェア' : 'Share Rank'}
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <For each={benchGames}>
+                      {(bg) => {
+                        const BgIcon = bg.icon;
+                        const stat = () => appData().stats[bg.id];
+                        const played = () => (stat()?.playCount || 0) > 0;
+                        return (
+                          <Link
+                            href={`/game/${bg.id}`}
+                            onClick={() => {
+                              sound.playPop(500);
+                              trackEvent('benchmark_card_click', { game_id: bg.id });
+                            }}
+                            class={`flex items-center gap-2 p-2 rounded-2xl border transition-all hover:-translate-y-0.5 ${
+                              played()
+                                ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                                : 'bg-white dark:bg-slate-900 border-indigo-200/60 dark:border-indigo-900/40'
+                            }`}
+                          >
+                            <div class={`w-8 h-8 rounded-xl ${bg.color} flex items-center justify-center shrink-0`}>
+                              <BgIcon size={16} />
+                            </div>
+                            <div class="min-w-0 flex-1 text-left">
+                              <div class="text-[11px] font-extrabold text-slate-900 dark:text-white truncate">
+                                {getLocalizedGame(bg.id, bg).title}
+                              </div>
+                              <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate tabular-nums">
+                                {played()
+                                  ? `Best: ${stat()!.highScore}`
+                                  : getLang() === 'ja'
+                                    ? '未プレイ → 挑戦'
+                                    : 'Not played → Try'}
+                              </div>
+                            </div>
+                          </Link>
+                        );
+                      }}
+                    </For>
+                  </div>
+                </div>
+              );
+            })()}
+
             <div class="flex items-center justify-between mb-2.5 px-1">
               <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-rose-500" />

@@ -1,4 +1,5 @@
-import { Component, Show, createSignal, onCleanup } from 'solid-js';
+import { Component, Show, createSignal, createEffect, onCleanup } from 'solid-js';
+import { ZeroTrustP2P } from '../utils/p2p.ts';
 
 interface QrCodeViewerProps {
   src: string;
@@ -63,6 +64,155 @@ export const QrCodeViewer: Component<QrCodeViewerProps> = (props) => {
         </div>
       </Show>
     </>
+  );
+};
+
+interface P2pQrShareBlockProps {
+  code: string;
+  isOffer?: boolean;
+  title?: string;
+  copyLabel?: string;
+  onCopy?: (text: string) => void;
+}
+
+/**
+ * P2P招待・応答コード用の「自動QR生成 + 拡大 + 共有 + コピー」共通ブロック
+ */
+export const P2pQrShareBlock: Component<P2pQrShareBlockProps> = (props) => {
+  const [qrUrl, setQrUrl] = createSignal('');
+  const [copied, setCopied] = createSignal(false);
+
+  createEffect(
+    () => props.code,
+    (raw) => {
+      if (!raw) {
+        setQrUrl('');
+        return;
+      }
+      const payload = props.isOffer ? ZeroTrustP2P.buildInviteUrl(raw) : raw;
+      ZeroTrustP2P.toQrCode(payload).then((url) => setQrUrl(url));
+    }
+  );
+
+  const targetText = () => (props.isOffer ? ZeroTrustP2P.buildInviteUrl(props.code) : props.code);
+
+  const handleCopy = () => {
+    if (props.onCopy) {
+      props.onCopy(props.code);
+    } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(props.code).catch(() => {});
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleShare = async () => {
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: props.title || 'Blossoms Games P2P対戦招待',
+          text: targetText(),
+        });
+        return;
+      } catch {
+        // fallback to copy
+      }
+    }
+    handleCopy();
+  };
+
+  return (
+    <div class="flex flex-col items-center gap-2 w-full">
+      <Show when={qrUrl()}>
+        <QrCodeViewer
+          src={qrUrl()}
+          alt={props.isOffer ? 'P2P招待QR' : 'P2P応答QR'}
+          caption={props.isOffer ? 'タップで拡大 (スマホ標準カメラで自動参加)' : '相手にこのQRを見せる (タップで拡大)'}
+        />
+      </Show>
+      <div class="grid grid-cols-2 gap-2 w-full">
+        <button
+          type="button"
+          onClick={handleShare}
+          class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer active:scale-95"
+        >
+          📤 {props.isOffer ? '招待リンクを送る' : '応答を送る'}
+        </button>
+        <button
+          type="button"
+          onClick={handleCopy}
+          class="py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer active:scale-95"
+        >
+          {copied() ? 'コピー済！' : props.copyLabel || '📋 コピー'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+interface P2pCodeInputBlockProps {
+  value: string;
+  onInput: (val: string) => void;
+  onSubmit: () => void;
+  placeholder: string;
+  ariaLabel: string;
+  submitLabel: string;
+  disabled?: boolean;
+}
+
+/**
+ * P2Pコード入力用の「カメラQRスキャン + 1タップ貼付 + 送信」共通ブロック
+ */
+export const P2pCodeInputBlock: Component<P2pCodeInputBlockProps> = (props) => {
+  const [pasteErr, setPasteErr] = createSignal('');
+
+  const handlePaste = async () => {
+    setPasteErr('');
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) props.onInput(text.trim());
+    } catch {
+      setPasteErr('貼付の権限がありません。手動で貼り付けてください。');
+    }
+  };
+
+  return (
+    <div class="flex flex-col gap-2 w-full">
+      <QrCameraScanner
+        onScan={(val) => {
+          props.onInput(val);
+          props.onSubmit();
+        }}
+      />
+      <div class="flex gap-1.5 w-full">
+        <input
+          type="text"
+          placeholder={props.placeholder}
+          aria-label={props.ariaLabel}
+          value={props.value}
+          onInput={(e) => props.onInput(e.currentTarget.value)}
+          class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs font-mono"
+        />
+        <button
+          type="button"
+          onClick={handlePaste}
+          class="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+        >
+          貼付
+        </button>
+        <button
+          type="button"
+          onClick={props.onSubmit}
+          disabled={props.disabled}
+          class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold rounded-xl text-xs cursor-pointer active:scale-95"
+        >
+          {props.submitLabel}
+        </button>
+      </div>
+      <Show when={pasteErr()}>
+        <p class="text-[11px] text-rose-500">{pasteErr()}</p>
+      </Show>
+    </div>
   );
 };
 

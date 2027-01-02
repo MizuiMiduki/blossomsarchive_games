@@ -440,6 +440,14 @@ export const GAME_TRANSLATIONS: Record<string, Record<SupportedLang, LocalizedGa
     'zh-CN': { title: '瞬间记忆测试', titleSub: '瞬间视觉记忆', description: '瞬间记住数字位置并从1开始按顺序点击！点击1后数字会自动隐藏。' },
     'zh-TW': { title: '瞬間記憶測試', titleSub: '瞬間視覺記憶', description: '瞬間記住數字位置並從1開始按順序點擊！點擊1後數字會自動隱藏。' },
   },
+  'number-touch': {
+    ja: { title: '1〜25 早押しテスト', titleSub: '周辺視野タイムアタック', description: '5×5マスの1〜25を順番に最速タップ！周辺視野と反応速度を鍛えるシュルツ・テーブル式タイムアタック。' },
+    en: { title: '1-25 Number Touch', titleSub: 'Schulte Table Speed', description: 'Tap numbers 1 to 25 in order as fast as possible! A classic Schulte Table peripheral vision test.' },
+    ru: { title: 'Числа 1-25 на время', titleSub: 'Таблица Шульте', description: 'Нажимайте числа от 1 до 25 по порядку на скорость! Классический тест таблицы Шульте.' },
+    ko: { title: '1~25 숫자 터치', titleSub: '주변 시야 타임어택', description: '5×5 칸의 1부터 25까지 순서대로 가장 빠르게 터치하세요! 슐테 테이블 집중력 테스트.' },
+    'zh-CN': { title: '1-25 快速点击', titleSub: '舒尔特方格挑战', description: '按顺序最快点击5×5方格中的1到25！锻炼周边视野与反应速度的经典舒尔特方格测试。' },
+    'zh-TW': { title: '1-25 快速點擊', titleSub: '舒爾特方格挑戰', description: '按順序最快點擊5×5方格中的1到25！鍛鍊周邊視野與反應速度的經典舒爾特方格測試。' },
+  },
 };
 
 export function getLocalizedGame(

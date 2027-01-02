@@ -366,6 +366,10 @@ for (const id of gameIds) {
         ja: '「1」を押した瞬間に他の数字が隠れるため、押す前に盤面全体の数字の位置関係をひとまとめの画像として記憶するのがコツです。',
         en: 'All remaining numbers hide as soon as you tap 1. Memorize the spatial pattern of the entire sequence before making your first tap.',
       },
+      'number-touch': {
+        ja: '盤面の中央あたりをぼんやり見ながら周辺視野で次の数字を捉えると、視線移動が減り15秒切りが狙えます。',
+        en: 'Focus near the center of the grid and use peripheral vision to spot the next number faster.',
+      },
     };
     const guideText = seoGuides[id] ? (lang === 'ja' ? seoGuides[id].ja : seoGuides[id].en) : '';
     const guideHtml = guideText

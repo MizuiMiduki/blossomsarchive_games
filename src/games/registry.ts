@@ -54,6 +54,7 @@ const AimTrainerGame = lazy(() => import('./aim-trainer/AimTrainerGame.tsx').the
 const CpsTestGame = lazy(() => import('./cps-test/CpsTestGame.tsx').then((m) => ({ default: m.CpsTestGame })));
 const MathSprintGame = lazy(() => import('./math-sprint/MathSprintGame.tsx').then((m) => ({ default: m.MathSprintGame })));
 const FlashMemoryGame = lazy(() => import('./flash-memory/FlashMemoryGame.tsx').then((m) => ({ default: m.FlashMemoryGame })));
+const NumberTouchGame = lazy(() => import('./number-touch/NumberTouchGame.tsx').then((m) => ({ default: m.NumberTouchGame })));
 import {
   LifeGameIcon,
   ReversiIcon,
@@ -758,6 +759,18 @@ export const GAMES: GameDefinition[] = [
     icon: LightsOutIcon,
     color: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-900/40',
     component: FlashMemoryGame,
+    isAvailable: true,
+  },
+  {
+    id: 'number-touch',
+    title: '1-25 Number Touch',
+    titleJp: '1〜25 早押しテスト',
+    category: 'action',
+    description: '5×5マスの1〜25を順番に最速タップ！周辺視野と反応速度を鍛えるシュルツ・テーブル式タイムアタック。',
+    badge: '検定',
+    icon: ArColorHuntIcon,
+    color: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-900/40',
+    component: NumberTouchGame,
     isAvailable: true,
   },
 ];

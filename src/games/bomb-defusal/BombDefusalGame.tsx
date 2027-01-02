@@ -1,5 +1,6 @@
 import { Component, createSignal, onSettled, onCleanup, For, Show } from 'solid-js';
 import { GameShell } from '../../components/GameShell.tsx';
+import { P2pQrShareBlock, P2pCodeInputBlock } from '../../components/QrCodeViewer.tsx';
 import { sound } from '../../utils/sound.ts';
 import { ZeroTrustP2P } from '../../utils/p2p.ts';
 import confetti from 'canvas-confetti';
@@ -359,88 +360,58 @@ export const BombDefusalGame: Component = () => {
 
         {/* P2P ホスト待機 */}
         <Show when={p2pStatus() === 'host' && role() === 'defuser'}>
-          <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl max-w-md text-center text-xs">
-            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-2">
-              1. 招待コードを相手に共有してください
+          <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl max-w-md text-center text-xs flex flex-col gap-3">
+            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">
+              1. QR読み取り・リンク共有で招待
             </h3>
-            <textarea
-              readonly
-              aria-label="ホスト招待コード"
-              value={offerCode()}
-              class="w-full h-20 p-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-[10px] font-mono break-all mb-2"
+            <P2pQrShareBlock
+              code={offerCode()}
+              isOffer
+              title="爆弾解除 P2P対戦招待"
+              onCopy={() => sound.playPop(520)}
             />
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(offerCode());
-                sound.playPop(520);
-              }}
-              class="w-full py-2 bg-indigo-600 text-white font-bold rounded-xl mb-4"
-            >
-              コードをコピー
-            </button>
 
-            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-2">
-              2. 相手からの応答コードを貼り付け
+            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mt-1">
+              2. 相手からの応答コード/QRを入力
             </h3>
-            <input
-              type="text"
-              placeholder="相手から届いた応答コードを貼り付け..."
-              aria-label="相手から届いた応答コード入力"
+            <P2pCodeInputBlock
               value={inputCode()}
-              onInput={(e) => setInputCode(e.currentTarget.value)}
-              class="w-full p-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs mb-2"
+              onInput={setInputCode}
+              onSubmit={completeConnection}
+              placeholder="相手から届いた応答コードを貼り付け..."
+              ariaLabel="相手から届いた応答コード入力"
+              submitLabel="接続して開始"
             />
-            <button
-              onClick={completeConnection}
-              class="w-full py-2 bg-emerald-600 text-white font-bold rounded-xl"
-            >
-              接続してゲーム開始！
-            </button>
           </div>
         </Show>
 
         {/* P2P ゲスト入力 */}
         <Show when={p2pStatus() === 'guest' && !answerCode()}>
-          <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl max-w-md text-center text-xs">
-            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-2">
-              ホストの招待コードを貼り付けてください
+          <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl max-w-md text-center text-xs flex flex-col gap-3">
+            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">
+              ホストの招待コード/QRを読み取る
             </h3>
-            <textarea
-              placeholder="招待コードを貼り付け..."
-              aria-label="ホストの招待コード貼り付け"
+            <P2pCodeInputBlock
               value={inputCode()}
-              onInput={(e) => setInputCode(e.currentTarget.value)}
-              class="w-full h-24 p-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-[10px] font-mono break-all mb-3"
+              onInput={setInputCode}
+              onSubmit={joinGuest}
+              placeholder="招待コードを貼り付け..."
+              ariaLabel="ホストの招待コード貼り付け"
+              submitLabel="応答生成"
             />
-            <button
-              onClick={joinGuest}
-              class="w-full py-2 bg-emerald-600 text-white font-bold rounded-xl"
-            >
-              応答コードを生成する
-            </button>
           </div>
         </Show>
 
         <Show when={p2pStatus() === 'guest' && answerCode()}>
-          <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl max-w-md text-center text-xs">
-            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-2">
-              この応答コードをホストに送ってください
+          <div class="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl max-w-md text-center text-xs flex flex-col gap-3">
+            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">
+              応答QRをホストに見せるか送信
             </h3>
-            <textarea
-              readonly
-              aria-label="生成された応答コード"
-              value={answerCode()}
-              class="w-full h-24 p-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-[10px] font-mono break-all mb-3"
+            <P2pQrShareBlock
+              code={answerCode()}
+              title="爆弾解除 P2P応答"
+              onCopy={() => sound.playPop(520)}
             />
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(answerCode());
-                sound.playPop(520);
-              }}
-              class="w-full py-2 bg-indigo-600 text-white font-bold rounded-xl"
-            >
-              応答コードをコピー
-            </button>
           </div>
         </Show>
 

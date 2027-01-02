@@ -1,5 +1,6 @@
 import { Component, createSignal, onSettled, onCleanup, Show } from 'solid-js';
 import { ZeroTrustP2P } from '../../utils/p2p';
+import { P2pQrShareBlock, P2pCodeInputBlock } from '../../components/QrCodeViewer';
 import confetti from 'canvas-confetti';
 
 type TetrominoType = 'I' | 'J' | 'L' | 'O' | 'S' | 'T' | 'Z';
@@ -53,7 +54,6 @@ export const PuzzleClashGame: Component = () => {
   const [inputCode, setInputCode] = createSignal('');
   const [connected, setConnected] = createSignal(false);
   const [isGenerating, setIsGenerating] = createSignal(false);
-  const [copied, setCopied] = createSignal(false);
   const [p2pError, setP2pError] = createSignal('');
 
   // Game state
@@ -786,96 +786,47 @@ export const PuzzleClashGame: Component = () => {
                 🔄 再生成
               </button>
             </div>
-            <div class="flex gap-2">
-              <input
-                type="text"
-                readonly
-                aria-label="生成された招待コード"
-                value={isGenerating() ? '⏳ 招待コードを生成中...' : roomCode()}
-                placeholder="招待コードがここに表示されます"
-                class={`flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono select-all ${
-                  isGenerating() ? 'text-amber-400 animate-pulse' : 'text-cyan-300'
-                }`}
+            <Show when={!isGenerating() && roomCode()}>
+              <P2pQrShareBlock
+                code={roomCode()}
+                isOffer
+                title="パズル対戦 P2P招待"
               />
-              <button
-                onClick={() => {
-                  if (roomCode()) {
-                    navigator.clipboard.writeText(roomCode());
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                  }
-                }}
-                disabled={isGenerating() || !roomCode()}
-                class="px-3 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-semibold rounded-lg text-white cursor-pointer active:scale-95"
-              >
-                {copied() ? 'コピー済！' : 'コピー'}
-              </button>
-            </div>
+            </Show>
             <p class="text-xs text-slate-300">
-              2. 相手から返ってきた応答コードを貼り付けて接続：
+              2. 相手から返ってきた応答コード/QRを入力して接続：
             </p>
-            <div class="flex gap-2">
-              <input
-                type="text"
-                placeholder="相手の応答コードを貼り付け"
-                aria-label="相手の応答コード入力"
-                value={inputCode()}
-                onInput={(e) => setInputCode(e.currentTarget.value)}
-                class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-white"
-              />
-              <button
-                onClick={finalizeHost}
-                class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-xs font-bold rounded-lg text-white cursor-pointer"
-              >
-                接続
-              </button>
-            </div>
+            <P2pCodeInputBlock
+              value={inputCode()}
+              onInput={setInputCode}
+              onSubmit={finalizeHost}
+              placeholder="相手の応答コードを貼り付け"
+              ariaLabel="相手の応答コード入力"
+              submitLabel="接続"
+            />
           </Show>
 
           <Show when={role() === 'client'}>
             <p class="text-xs text-slate-300">
-              ホストの招待コードを貼り付けて参加してください：
+              ホストの招待コード/QRを読み取って参加してください：
             </p>
-            <div class="flex gap-2">
-              <input
-                type="text"
-                placeholder="ホストの招待コード"
-                aria-label="ホストの招待コード入力"
-                value={inputCode()}
-                onInput={(e) => setInputCode(e.currentTarget.value)}
-                class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-white"
-              />
-              <button
-                onClick={joinClient}
-                disabled={isGenerating()}
-                class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-bold rounded-lg text-white cursor-pointer"
-              >
-                {isGenerating() ? '生成中...' : '応答生成'}
-              </button>
-            </div>
+            <P2pCodeInputBlock
+              value={inputCode()}
+              onInput={setInputCode}
+              onSubmit={joinClient}
+              placeholder="ホストの招待コード"
+              ariaLabel="ホストの招待コード入力"
+              submitLabel={isGenerating() ? '生成中...' : '応答生成'}
+              disabled={isGenerating()}
+            />
             <Show when={roomCode()}>
               <p class="text-xs text-slate-300 mt-2">
-                生成された応答コードをホストに送信してください：
+                応答QRをホストに見せるか送信してください：
               </p>
-              <div class="flex gap-2">
-                <input
-                  type="text"
-                  readonly
-                  aria-label="生成された応答コード"
-                  value={roomCode()}
-                  class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-cyan-300 select-all"
-                />
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(roomCode());
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                  }}
-                  class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-white cursor-pointer"
-                >
-                  {copied() ? 'コピー済！' : 'コピー'}
-                </button>
-              </div>
+              <P2pQrShareBlock
+                code={roomCode()}
+                title="パズル対戦 P2P応答"
+              />
             </Show>
           </Show>
 

@@ -1,5 +1,6 @@
 import { Component, createSignal, onSettled, onCleanup, For, Show } from 'solid-js';
 import { GameShell } from '../../components/GameShell.tsx';
+import { P2pQrShareBlock, P2pCodeInputBlock } from '../../components/QrCodeViewer.tsx';
 import { sound } from '../../utils/sound.ts';
 import { ZeroTrustP2P } from '../../utils/p2p.ts';
 import {
@@ -384,30 +385,23 @@ export const GomokuGame: Component = () => {
             {/* ホスト: 招待コード発行 & 応答待ち */}
             <Show when={p2pRole() === 'host' && p2pStatus() === 'waiting_answer'}>
               <div class="flex flex-col gap-2">
-                <span class="font-bold text-slate-700 dark:text-slate-200">1. 招待コードを相手に共有</span>
-                <button
-                  onClick={() => copyToClipboard(hostOfferCode(), '招待コード')}
-                  class="w-full py-2 rounded-xl bg-slate-800 text-white font-bold text-xs hover:bg-slate-700"
-                >
-                  {copyStatus() || '招待コードをコピー'}
-                </button>
-                <span class="font-bold text-slate-700 dark:text-slate-200 mt-1">2. 相手からの応答コードを入力</span>
-                <div class="flex gap-1.5">
-                  <input
-                    type="text"
-                    placeholder="応答コードを貼り付け..."
-                    aria-label="相手からの応答コード入力"
-                    value={hostInputAnswer()}
-                    onInput={(e) => setHostInputAnswer(e.currentTarget.value)}
-                    class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs"
-                  />
-                  <button
-                    onClick={handleHostComplete}
-                    class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs active:scale-95"
-                  >
-                    接続
-                  </button>
-                </div>
+                <span class="font-bold text-slate-700 dark:text-slate-200">1. QR読み取り・リンク共有で招待</span>
+                <P2pQrShareBlock
+                  code={hostOfferCode()}
+                  isOffer
+                  title="五目並べ P2P対戦招待"
+                  copyLabel={copyStatus() || undefined}
+                  onCopy={(c) => copyToClipboard(c, '招待コード')}
+                />
+                <span class="font-bold text-slate-700 dark:text-slate-200 mt-1">2. 相手からの応答コード/QRを入力</span>
+                <P2pCodeInputBlock
+                  value={hostInputAnswer()}
+                  onInput={setHostInputAnswer}
+                  onSubmit={handleHostComplete}
+                  placeholder="応答コードを貼り付け..."
+                  ariaLabel="相手からの応答コード入力"
+                  submitLabel="接続"
+                />
               </div>
             </Show>
 
@@ -415,33 +409,24 @@ export const GomokuGame: Component = () => {
             <Show when={p2pRole() === 'guest' && p2pStatus() === 'waiting_answer'}>
               <div class="flex flex-col gap-2">
                 <Show when={!guestAnswerCode()}>
-                  <span class="font-bold text-slate-700 dark:text-slate-200">ホストの招待コードを貼り付け</span>
-                  <div class="flex gap-1.5">
-                    <input
-                      type="text"
-                      placeholder="招待コードを貼り付け..."
-                      aria-label="ホストの招待コード入力"
-                      value={guestInputOffer()}
-                      onInput={(e) => setGuestInputOffer(e.currentTarget.value)}
-                      class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs"
-                    />
-                    <button
-                      onClick={handleGuestJoin}
-                      class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs active:scale-95"
-                    >
-                      応答生成
-                    </button>
-                  </div>
+                  <span class="font-bold text-slate-700 dark:text-slate-200">ホストの招待コード/QRを読み取る</span>
+                  <P2pCodeInputBlock
+                    value={guestInputOffer()}
+                    onInput={setGuestInputOffer}
+                    onSubmit={handleGuestJoin}
+                    placeholder="招待コードを貼り付け..."
+                    ariaLabel="ホストの招待コード入力"
+                    submitLabel="応答生成"
+                  />
                 </Show>
 
                 <Show when={guestAnswerCode()}>
-                  <span class="font-bold text-slate-700 dark:text-slate-200">生成された応答コードをホストに送信</span>
-                  <button
-                    onClick={() => copyToClipboard(guestAnswerCode(), '応答コード')}
-                    class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500"
-                  >
-                    {copyStatus() || '応答コードをコピーして送る'}
-                  </button>
+                  <span class="font-bold text-slate-700 dark:text-slate-200">応答QRをホストに見せるか送信</span>
+                  <P2pQrShareBlock
+                    code={guestAnswerCode()}
+                    title="五目並べ P2P応答コード"
+                    onCopy={(c) => copyToClipboard(c, '応答コード')}
+                  />
                   <p class="text-[11px] text-slate-400 animate-pulse text-center">
                     ホストが応答コードを入力すると自動的に対局が始まります...
                   </p>

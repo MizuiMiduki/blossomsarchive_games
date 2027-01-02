@@ -1,5 +1,6 @@
 import { Component, createSignal, onSettled, onCleanup, Show, For } from 'solid-js';
 import { ZeroTrustP2P } from '../../utils/p2p';
+import { P2pQrShareBlock, P2pCodeInputBlock } from '../../components/QrCodeViewer';
 import confetti from 'canvas-confetti';
 
 const WORD_LIST = [
@@ -408,72 +409,50 @@ export const SketchGuessGame: Component = () => {
                 </div>
               }
             >
-              <div class="flex gap-2">
-                <input
-                  type="text"
-                  readonly
-                  aria-label="生成された招待コード"
-                  value={roomCode()}
-                  class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-pink-300 select-all"
+              <div class="flex flex-col gap-2">
+                <P2pQrShareBlock
+                  code={roomCode()}
+                  isOffer
+                  title="お絵描き伝言 P2P対戦招待"
+                  copyLabel={copied() ? '✓ コピー済' : undefined}
+                  onCopy={() => copyCode(roomCode())}
                 />
-                <button
-                  onClick={() => copyCode(roomCode())}
-                  class="px-3 py-2 bg-pink-600 hover:bg-pink-500 text-xs font-semibold rounded-lg text-white transition-colors"
-                >
-                  {copied() ? '✓ コピー済' : 'コピー'}
-                </button>
                 <button
                   onClick={setupHost}
                   title="再生成"
-                  class="px-2 py-2 bg-slate-800 hover:bg-slate-700 text-xs rounded-lg text-slate-300"
+                  class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs rounded-lg text-slate-300 cursor-pointer"
                 >
-                  🔄
+                  🔄 招待コードを再生成
                 </button>
               </div>
             </Show>
 
             <p class="text-xs text-slate-300 mt-2">
-              2. 相手から返ってきた応答コードを貼り付けて接続：
+              2. 相手から返ってきた応答コード/QRを入力して接続：
             </p>
-            <div class="flex gap-2">
-              <input
-                type="text"
-                placeholder="相手の応答コードを貼り付け"
-                aria-label="相手の応答コード入力"
-                value={inputCode()}
-                onInput={(e) => setInputCode(e.currentTarget.value)}
-                class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-white"
-              />
-              <button
-                onClick={finalizeHost}
-                class="px-4 py-2 bg-pink-600 hover:bg-pink-500 text-xs font-bold rounded-lg text-white"
-              >
-                接続
-              </button>
-            </div>
+            <P2pCodeInputBlock
+              value={inputCode()}
+              onInput={setInputCode}
+              onSubmit={finalizeHost}
+              placeholder="相手の応答コードを貼り付け"
+              ariaLabel="相手の応答コード入力"
+              submitLabel="接続"
+            />
           </Show>
 
           <Show when={role() === 'client'}>
             <p class="text-xs text-slate-300">
-              ホストの招待コードを貼り付けて参加してください：
+              ホストの招待コード/QRを読み取って参加してください：
             </p>
-            <div class="flex gap-2">
-              <input
-                type="text"
-                placeholder="ホストの招待コード"
-                aria-label="ホストの招待コード入力"
-                value={inputCode()}
-                onInput={(e) => setInputCode(e.currentTarget.value)}
-                class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-white"
-              />
-              <button
-                onClick={joinClient}
-                disabled={isGenerating()}
-                class="px-4 py-2 bg-pink-600 hover:bg-pink-500 disabled:opacity-50 text-xs font-bold rounded-lg text-white"
-              >
-                {isGenerating() ? '生成中...' : '応答生成'}
-              </button>
-            </div>
+            <P2pCodeInputBlock
+              value={inputCode()}
+              onInput={setInputCode}
+              onSubmit={joinClient}
+              placeholder="ホストの招待コード"
+              ariaLabel="ホストの招待コード入力"
+              submitLabel={isGenerating() ? '生成中...' : '応答生成'}
+              disabled={isGenerating()}
+            />
             <Show when={isGenerating()}>
               <div class="py-2 text-xs text-pink-400 font-mono animate-pulse flex items-center justify-center gap-2">
                 <span class="inline-block w-3 h-3 border-2 border-pink-400 border-t-transparent rounded-full animate-spin" />
@@ -482,23 +461,13 @@ export const SketchGuessGame: Component = () => {
             </Show>
             <Show when={roomCode() && !isGenerating()}>
               <p class="text-xs text-slate-300 mt-2">
-                生成された応答コードをホストに送信してください：
+                応答QRをホストに見せるか送信してください：
               </p>
-              <div class="flex gap-2">
-                <input
-                  type="text"
-                  readonly
-                  aria-label="生成された応答コード"
-                  value={roomCode()}
-                  class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-pink-300 select-all"
-                />
-                <button
-                  onClick={() => copyCode(roomCode())}
-                  class="px-3 py-2 bg-pink-600 hover:bg-pink-500 text-xs font-semibold rounded-lg text-white transition-colors"
-                >
-                  {copied() ? '✓ コピー済' : 'コピー'}
-                </button>
-              </div>
+              <P2pQrShareBlock
+                code={roomCode()}
+                title="お絵描き伝言 P2P応答"
+                onCopy={() => copyCode(roomCode())}
+              />
             </Show>
           </Show>
 

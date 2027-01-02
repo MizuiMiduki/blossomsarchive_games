@@ -1,5 +1,6 @@
 import { Component, createSignal, onSettled, onCleanup, Show } from 'solid-js';
 import { GameShell } from '../../components/GameShell.tsx';
+import { P2pQrShareBlock, P2pCodeInputBlock } from '../../components/QrCodeViewer.tsx';
 import { sound } from '../../utils/sound.ts';
 import { ZeroTrustP2P } from '../../utils/p2p.ts';
 import confetti from 'canvas-confetti';
@@ -452,53 +453,43 @@ export const DiskClashGame: Component = () => {
         <Show when={playMode() === 'p2p' && p2pStatus() !== 'connected'}>
           <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-3xl shadow-xl text-xs flex flex-col gap-2">
             <Show when={p2pStatus() === 'host'}>
-              <span class="font-bold text-slate-800 dark:text-slate-100">1. 招待コードを相手に共有</span>
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(offerCode());
-                  sound.playPop(520);
-                }}
-                class="w-full py-1.5 bg-indigo-600 text-white font-bold rounded-xl"
-              >
-                招待コードをコピー
-              </button>
-              <input
-                type="text"
-                placeholder="相手の応答コードを貼り付け..."
-                aria-label="相手の応答コード入力"
-                value={inputCode()}
-                onInput={(e) => setInputCode(e.currentTarget.value)}
-                class="w-full p-2 bg-slate-100 dark:bg-slate-800 border rounded-xl"
+              <span class="font-bold text-slate-800 dark:text-slate-100">1. QR読み取り・リンク共有で招待</span>
+              <P2pQrShareBlock
+                code={offerCode()}
+                isOffer
+                title="おはじき対戦 P2P招待"
+                onCopy={() => sound.playPop(520)}
               />
-              <button onClick={completeConnection} class="w-full py-1.5 bg-emerald-600 text-white font-bold rounded-xl">
-                対戦開始
-              </button>
+              <span class="font-bold text-slate-800 dark:text-slate-100 mt-1">2. 相手の応答コード/QRを入力</span>
+              <P2pCodeInputBlock
+                value={inputCode()}
+                onInput={setInputCode}
+                onSubmit={completeConnection}
+                placeholder="相手の応答コードを貼り付け..."
+                ariaLabel="相手の応答コード入力"
+                submitLabel="対戦開始"
+              />
             </Show>
 
             <Show when={p2pStatus() === 'guest' && !answerCode()}>
-              <input
-                type="text"
-                placeholder="届いた招待コードを貼り付け..."
-                aria-label="届いた招待コード入力"
+              <span class="font-bold text-slate-800 dark:text-slate-100">ホストの招待コード/QRを読み取る</span>
+              <P2pCodeInputBlock
                 value={inputCode()}
-                onInput={(e) => setInputCode(e.currentTarget.value)}
-                class="w-full p-2 bg-slate-100 dark:bg-slate-800 border rounded-xl"
+                onInput={setInputCode}
+                onSubmit={joinGuest}
+                placeholder="届いた招待コードを貼り付け..."
+                ariaLabel="届いた招待コード入力"
+                submitLabel="応答生成"
               />
-              <button onClick={joinGuest} class="w-full py-1.5 bg-emerald-600 text-white font-bold rounded-xl">
-                応答コード生成
-              </button>
             </Show>
 
             <Show when={p2pStatus() === 'guest' && answerCode()}>
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(answerCode());
-                  sound.playPop(520);
-                }}
-                class="w-full py-1.5 bg-indigo-600 text-white font-bold rounded-xl"
-              >
-                応答コードをコピーしてホストに送信
-              </button>
+              <span class="font-bold text-slate-800 dark:text-slate-100">応答QRをホストに見せるか送信</span>
+              <P2pQrShareBlock
+                code={answerCode()}
+                title="おはじき対戦 P2P応答"
+                onCopy={() => sound.playPop(520)}
+              />
             </Show>
           </div>
         </Show>
