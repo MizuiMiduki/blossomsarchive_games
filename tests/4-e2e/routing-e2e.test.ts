@@ -19,15 +19,15 @@ export async function runRoutingE2eTests(): Promise<TestContext> {
   ctx.assert(fs.existsSync(indexHtml), 'dist/index.html exists and is accessible');
   ctx.assert(fs.existsSync(fallback404), 'dist/404.html exists for SPA client-side fallback');
 
-  // 2. 全51ゲームの静的ルート
+  // 2. 全54ゲームの静的ルート
   let missingGameRoutes: string[] = [];
   for (const game of GAMES) {
     const p = path.join(distDir, 'game', game.id, 'index.html');
     if (!fs.existsSync(p)) missingGameRoutes.push(game.id);
   }
-  ctx.assertEqual(missingGameRoutes.length, 0, `All 51 games have dedicated static entrypoints in dist/game/<id>/index.html`);
+  ctx.assertEqual(missingGameRoutes.length, 0, `All 54 games have dedicated static entrypoints in dist/game/<id>/index.html`);
 
-  // 3. 多言語静的ルートの網羅性 (6言語 x 51ゲーム + 6ホーム = 312ファイル)
+  // 3. 多言語静的ルートの網羅性 (6言語 x 54ゲーム + 6ホーム = 330ファイル)
   let totalLocalizedPages = 0;
   for (const opt of LANG_OPTIONS) {
     const lang = opt.code;
@@ -43,7 +43,7 @@ export async function runRoutingE2eTests(): Promise<TestContext> {
       if (fs.existsSync(gameHtml)) totalLocalizedPages++;
     }
   }
-  ctx.assertEqual(totalLocalizedPages, 312, 'All 312 multilingual static route pages exist in production build');
+  ctx.assertEqual(totalLocalizedPages, 330, 'All 330 multilingual static route pages exist in production build');
 
   // 4. HTML メタデータの E2E 整合性検証
   const sampleEnGameHtml = fs.readFileSync(path.join(distDir, 'en', 'game', 'blossom-life', 'index.html'), 'utf8');

@@ -1,5 +1,6 @@
 import { Component, createSignal, onSettled, For, Show, createMemo } from 'solid-js';
 import { GameShell } from '../../components/GameShell.tsx';
+import { QrCodeViewer, QrCameraScanner } from '../../components/QrCodeViewer.tsx';
 import { sound } from '../../utils/sound.ts';
 import {
   Player,
@@ -40,6 +41,7 @@ export const ReversiGame: Component = () => {
   const [hostQrUrl, setHostQrUrl] = createSignal<string>('');
   const [guestInputOffer, setGuestInputOffer] = createSignal<string>('');
   const [guestAnswerCode, setGuestAnswerCode] = createSignal<string>('');
+  const [guestQrUrl, setGuestQrUrl] = createSignal<string>('');
   const [hostInputAnswer, setHostInputAnswer] = createSignal<string>('');
   const [p2pErrorMessage, setP2pErrorMessage] = createSignal<string>('');
   const [expectedSeq, setExpectedSeq] = createSignal<number>(1);
@@ -104,7 +106,8 @@ export const ReversiGame: Component = () => {
     try {
       const offer = await p2pInstance!.createHostOffer();
       setHostOfferCode(offer);
-      const qr = await ZeroTrustP2P.toQrCode(offer);
+      const inviteUrl = ZeroTrustP2P.buildInviteUrl(offer);
+      const qr = await ZeroTrustP2P.toQrCode(inviteUrl);
       setHostQrUrl(qr);
       setP2pStatus('waiting_answer');
       sound.playPop(520);
@@ -137,11 +140,44 @@ export const ReversiGame: Component = () => {
     try {
       const answer = await p2pInstance!.joinGuest(guestInputOffer().trim());
       setGuestAnswerCode(answer);
+      const qr = await ZeroTrustP2P.toQrCode(answer);
+      setGuestQrUrl(qr);
       setP2pStatus('waiting_answer');
       sound.playPop(520);
     } catch {
       setP2pStatus('error');
       setP2pErrorMessage('招待コードが無効です。');
+    }
+  };
+
+  // URLハッシュに招待コードがあれば自動でゲスト参加処理を開始
+  queueMicrotask(() => {
+    const offerFromUrl = ZeroTrustP2P.extractOfferFromLocation();
+    if (offerFromUrl) {
+      setPlayMode('p2p');
+      setGuestInputOffer(offerFromUrl);
+      handleGuestJoinRoom();
+    }
+  });
+
+  const shareOrCopy = async (text: string, label: string) => {
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({ title: 'リバーシ P2P対戦招待', text });
+        return;
+      } catch {
+        // キャンセル時はコピーへフォールバック
+      }
+    }
+    copyToClipboard(text, label);
+  };
+
+  const pasteFromClipboard = async (setter: (v: string) => void) => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) setter(text.trim());
+    } catch {
+      setP2pErrorMessage('クリップボードの読み取りが許可されませんでした。手動で貼り付けてください。');
     }
   };
 
@@ -501,30 +537,53 @@ export const ReversiGame: Component = () => {
 
           {/* ホスト: 招待コード提示 & 応答コード待ち */}
           <Show when={p2pRole() === 'host' && p2pStatus() === 'waiting_answer'}>
-            <div class="flex flex-col items-center gap-2">
-              <span class="font-bold text-slate-700 dark:text-slate-200">1. 招待コードを相手に共有</span>
+            <div class="flex flex-col items-center gap-2.5">
+              <span class="font-bold text-slate-700 dark:text-slate-200">1. スマホのカメラで読み取るかリンクを共有</span>
               <Show when={hostQrUrl()}>
-                <img src={hostQrUrl()} alt="P2P招待QR" class="w-36 h-36 border p-1 rounded-xl bg-white shadow-xs" />
+                <QrCodeViewer src={hostQrUrl()} alt="P2P招待QR" caption="タップでさらに大きく拡大 (標準カメラ対応)" />
               </Show>
-              <button
-                onClick={() => copyToClipboard(hostOfferCode(), '招待コード')}
-                class="w-full py-1.5 rounded-lg border border-slate-200 text-slate-700 dark:text-slate-300 font-semibold text-[11px] hover:bg-slate-50"
-              >
-                {copyStatus() || '招待コードをコピー'}
-              </button>
+              <div class="grid grid-cols-2 gap-2 w-full">
+                <button
+                  onClick={() => shareOrCopy(ZeroTrustP2P.buildInviteUrl(hostOfferCode()), '招待リンク')}
+                  class="py-2 rounded-xl bg-emerald-600 text-white font-bold text-[11px] hover:bg-emerald-700 cursor-pointer"
+                >
+                  📤 招待リンクを送る
+                </button>
+                <button
+                  onClick={() => copyToClipboard(hostOfferCode(), '招待コード')}
+                  class="py-2 rounded-xl border border-slate-200 text-slate-700 dark:text-slate-300 font-semibold text-[11px] hover:bg-slate-50 cursor-pointer"
+                >
+                  {copyStatus() || '📋 コードをコピー'}
+                </button>
+              </div>
 
-              <span class="font-bold text-slate-700 dark:text-slate-200 mt-2">2. 相手から届いた応答コードを入力</span>
-              <input
-                type="text"
-                placeholder="応答コードを貼り付け..."
-                aria-label="相手から届いた応答コード入力"
-                value={hostInputAnswer()}
-                onInput={(e) => setHostInputAnswer(e.currentTarget.value)}
-                class="w-full p-2 text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 font-mono"
+              <span class="font-bold text-slate-700 dark:text-slate-200 mt-2">2. 相手から届いた応答コード/QRを入力</span>
+              <QrCameraScanner
+                onScan={(val) => {
+                  setHostInputAnswer(val);
+                  handleHostApplyAnswer();
+                }}
               />
+              <div class="flex gap-1.5 w-full">
+                <input
+                  type="text"
+                  placeholder="応答コードを貼り付け..."
+                  aria-label="相手から届いた応答コード入力"
+                  value={hostInputAnswer()}
+                  onInput={(e) => setHostInputAnswer(e.currentTarget.value)}
+                  class="flex-1 p-2 text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => pasteFromClipboard(setHostInputAnswer)}
+                  class="px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+                >
+                  貼付
+                </button>
+              </div>
               <button
                 onClick={handleHostApplyAnswer}
-                class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-sm"
+                class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-sm cursor-pointer"
               >
                 接続を完了して対戦開始
               </button>
@@ -534,18 +593,33 @@ export const ReversiGame: Component = () => {
           {/* ゲスト: 招待コード貼り付け & 応答コード生成 */}
           <Show when={p2pRole() === 'guest' && p2pStatus() !== 'waiting_answer'}>
             <div class="flex flex-col gap-2">
-              <span class="font-bold text-slate-700 dark:text-slate-200">ホストの招待コードを入力:</span>
-              <textarea
-                rows={3}
-                placeholder="ホストから貰った招待コードを貼り付け..."
-                aria-label="ホストから貰った招待コード入力"
-                value={guestInputOffer()}
-                onInput={(e) => setGuestInputOffer(e.currentTarget.value)}
-                class="w-full p-2 text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 font-mono"
+              <span class="font-bold text-slate-700 dark:text-slate-200">ホストの招待コード/QRを読み取る:</span>
+              <QrCameraScanner
+                onScan={(val) => {
+                  setGuestInputOffer(val);
+                  handleGuestJoinRoom();
+                }}
               />
+              <div class="flex gap-1.5">
+                <textarea
+                  rows={2}
+                  placeholder="ホストから貰った招待コードを貼り付け..."
+                  aria-label="ホストから貰った招待コード入力"
+                  value={guestInputOffer()}
+                  onInput={(e) => setGuestInputOffer(e.currentTarget.value)}
+                  class="flex-1 p-2 text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => pasteFromClipboard(setGuestInputOffer)}
+                  class="px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+                >
+                  貼付
+                </button>
+              </div>
               <button
                 onClick={handleGuestJoinRoom}
-                class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-sm"
+                class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-sm cursor-pointer"
               >
                 応答コードを発行する
               </button>
@@ -553,14 +627,25 @@ export const ReversiGame: Component = () => {
           </Show>
 
           <Show when={p2pRole() === 'guest' && p2pStatus() === 'waiting_answer'}>
-            <div class="flex flex-col items-center gap-2">
-              <span class="font-bold text-slate-700 dark:text-slate-200">生成された応答コードをホストに渡してください:</span>
-              <button
-                onClick={() => copyToClipboard(guestAnswerCode(), '応答コード')}
-                class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-sm"
-              >
-                {copyStatus() || '応答コードをコピー'}
-              </button>
+            <div class="flex flex-col items-center gap-2.5">
+              <span class="font-bold text-slate-700 dark:text-slate-200">応答QRをホストに見せるかコードを送る:</span>
+              <Show when={guestQrUrl()}>
+                <QrCodeViewer src={guestQrUrl()} alt="P2P応答QR" caption="ホストにこのQRを見せる (タップで拡大)" />
+              </Show>
+              <div class="grid grid-cols-2 gap-2 w-full">
+                <button
+                  onClick={() => shareOrCopy(guestAnswerCode(), '応答コード')}
+                  class="py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-sm cursor-pointer"
+                >
+                  📤 応答を送る
+                </button>
+                <button
+                  onClick={() => copyToClipboard(guestAnswerCode(), '応答コード')}
+                  class="py-2 rounded-xl border border-slate-200 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-50 cursor-pointer"
+                >
+                  {copyStatus() || '📋 コピー'}
+                </button>
+              </div>
               <span class="text-[10px] text-slate-400 animate-pulse">ホストの承認を待っています...</span>
             </div>
           </Show>

@@ -51,6 +51,9 @@ const SimonMemoryGame = lazy(() => import('./simon-memory/SimonMemoryGame.tsx').
 const NumberMemoryGame = lazy(() => import('./number-memory/NumberMemoryGame.tsx').then((m) => ({ default: m.NumberMemoryGame })));
 const ColorSenseGame = lazy(() => import('./color-sense/ColorSenseGame.tsx').then((m) => ({ default: m.ColorSenseGame })));
 const AimTrainerGame = lazy(() => import('./aim-trainer/AimTrainerGame.tsx').then((m) => ({ default: m.AimTrainerGame })));
+const CpsTestGame = lazy(() => import('./cps-test/CpsTestGame.tsx').then((m) => ({ default: m.CpsTestGame })));
+const MathSprintGame = lazy(() => import('./math-sprint/MathSprintGame.tsx').then((m) => ({ default: m.MathSprintGame })));
+const FlashMemoryGame = lazy(() => import('./flash-memory/FlashMemoryGame.tsx').then((m) => ({ default: m.FlashMemoryGame })));
 import {
   LifeGameIcon,
   ReversiIcon,
@@ -719,6 +722,42 @@ export const GAMES: GameDefinition[] = [
     icon: ArHunterIcon,
     color: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900/40',
     component: AimTrainerGame,
+    isAvailable: true,
+  },
+  {
+    id: 'cps-test',
+    title: 'CPS Click Test',
+    titleJp: 'CPS連打テスト',
+    category: 'action',
+    description: '制限時間内に何回クリック/タップできるか挑戦！1秒あたりの連打速度（CPS）と称号ランクを計測。',
+    badge: '検定',
+    icon: DashRunnerIcon,
+    color: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-900/40',
+    component: CpsTestGame,
+    isAvailable: true,
+  },
+  {
+    id: 'math-sprint',
+    title: 'Math Sprint',
+    titleJp: '暗算スプリント',
+    category: 'puzzle',
+    description: '60秒間で四則演算を何問連続で解けるか挑戦！コンボ倍率でハイスコアを狙う脳トレ計算ゲーム。',
+    badge: '脳トレ',
+    icon: Puzzle2048Icon,
+    color: 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-900/40',
+    component: MathSprintGame,
+    isAvailable: true,
+  },
+  {
+    id: 'flash-memory',
+    title: 'Flash Memory Test',
+    titleJp: '瞬間記憶テスト',
+    category: 'puzzle',
+    description: '数字の位置を一瞬で覚え、1から順番にタップ！1を押すと数字が隠れる本格的な瞬間記憶力テスト。',
+    badge: '検定',
+    icon: LightsOutIcon,
+    color: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-900/40',
+    component: FlashMemoryGame,
     isAvailable: true,
   },
 ];

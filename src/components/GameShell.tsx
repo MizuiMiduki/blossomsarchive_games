@@ -62,6 +62,15 @@ export const GameShell: Component<GameShellProps> = (props) => {
   const [stats, setStats] = createSignal(getGameStats(props.id));
   const [viewportHeight, setViewportHeight] = createSignal<string>('100dvh');
   const [shareCopied, setShareCopied] = createSignal(false);
+  const [isWideScreen, setIsWideScreen] = createSignal(
+    typeof window !== 'undefined' ? window.innerWidth >= 1280 : false
+  );
+
+  if (typeof window !== 'undefined') {
+    const onResizeWide = () => setIsWideScreen(window.innerWidth >= 1280);
+    window.addEventListener('resize', onResizeWide);
+    onCleanup(() => window.removeEventListener('resize', onResizeWide));
+  }
 
   let containerRef: HTMLDivElement | undefined;
 
@@ -379,6 +388,17 @@ export const GameShell: Component<GameShellProps> = (props) => {
       <main class="w-full flex-1 flex flex-col items-center justify-center relative min-h-0 overflow-hidden">
         {props.children}
       </main>
+
+      {/* PC大画面専用サイド広告枠（1280px未満では未マウント＆未ロード） */}
+      <Show when={isWideScreen()}>
+        <aside
+          aria-label="Advertisement"
+          class="fixed top-1/2 -translate-y-1/2 z-20 pointer-events-auto"
+          style={{ right: '16px', width: '250px' }}
+        >
+          <AdSense eager class="my-0 w-full" />
+        </aside>
+      </Show>
 
       {/* 画面下の追加コントロール */}
       <Show when={props.extraControls}>

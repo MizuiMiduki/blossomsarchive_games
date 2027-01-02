@@ -1,6 +1,6 @@
 import { Component, createSignal, onCleanup, Show } from 'solid-js';
 import { ZeroTrustP2P } from '../../utils/p2p';
-import QRCode from 'qrcode';
+import { QrCodeViewer, QrCameraScanner } from '../../components/QrCodeViewer';
 import confetti from 'canvas-confetti';
 
 interface TopicPair {
@@ -64,11 +64,28 @@ export const WordWolfRoomGame: Component = () => {
       setQrCodeDataUrl('');
       return;
     }
+    const url = await ZeroTrustP2P.toQrCode(text);
+    setQrCodeDataUrl(url);
+  };
+
+  const shareOrCopy = async (text: string) => {
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({ title: 'ワードウルフ P2P対戦招待', text });
+        return;
+      } catch {
+        // fallback to copy
+      }
+    }
+    copyCode(text);
+  };
+
+  const pasteIntoInput = async () => {
     try {
-      const url = await QRCode.toDataURL(text, { margin: 2, width: 200 });
-      setQrCodeDataUrl(url);
+      const text = await navigator.clipboard.readText();
+      if (text) setInputCode(text.trim());
     } catch {
-      setQrCodeDataUrl('');
+      setP2pError('クリップボードの読み取りが許可されませんでした。手動で貼り付けてください。');
     }
   };
 
@@ -187,13 +204,23 @@ export const WordWolfRoomGame: Component = () => {
 
       const offer = await p2p.createHostOffer();
       setRoomCode(offer);
-      updateQrCode(offer);
+      updateQrCode(ZeroTrustP2P.buildInviteUrl(offer));
     } catch (err: any) {
       setP2pError(err?.message || 'コードの生成に失敗しました。再試行してください。');
     } finally {
       setIsGenerating(false);
     }
   };
+
+  queueMicrotask(() => {
+    const offerFromUrl = ZeroTrustP2P.extractOfferFromLocation();
+    if (offerFromUrl) {
+      setMode('p2p');
+      setRole('client');
+      setInputCode(offerFromUrl);
+      joinClient();
+    }
+  });
 
   const joinClient = async () => {
     const code = inputCode().trim();
@@ -225,6 +252,16 @@ export const WordWolfRoomGame: Component = () => {
       setIsGenerating(false);
     }
   };
+
+  queueMicrotask(() => {
+    const offerFromUrl = ZeroTrustP2P.extractOfferFromLocation();
+    if (offerFromUrl) {
+      setMode('p2p');
+      setRole('client');
+      setInputCode(offerFromUrl);
+      joinClient();
+    }
+  });
 
   const finalizeHost = async () => {
     const code = inputCode().trim();
@@ -411,6 +448,13 @@ export const WordWolfRoomGame: Component = () => {
                 }`}
               />
               <button
+                onClick={() => shareOrCopy(ZeroTrustP2P.buildInviteUrl(roomCode()))}
+                disabled={isGenerating() || !roomCode()}
+                class="px-3 py-2 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-xs font-bold rounded-lg text-white cursor-pointer active:scale-95"
+              >
+                共有
+              </button>
+              <button
                 onClick={() => copyCode(roomCode())}
                 disabled={isGenerating() || !roomCode()}
                 class="px-3 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-semibold rounded-lg text-white cursor-pointer active:scale-95"
@@ -420,16 +464,21 @@ export const WordWolfRoomGame: Component = () => {
             </div>
 
             <Show when={qrCodeDataUrl()}>
-              <div class="flex flex-col items-center justify-center p-3 bg-white rounded-xl shadow-inner my-1">
-                <img src={qrCodeDataUrl()} alt="Invite QR Code" class="w-36 h-36 block" />
-                <span class="text-[10px] text-slate-600 font-bold mt-1">カメラで読み取って接続</span>
+              <div class="flex flex-col items-center justify-center my-1">
+                <QrCodeViewer src={qrCodeDataUrl()} alt="Invite QR Code" caption="タップで拡大 (スマホ標準カメラで自動参加)" />
               </div>
             </Show>
 
-            <div class="border-t border-slate-800 pt-3">
-              <span class="text-xs font-bold text-slate-300 block mb-1">
-                2. 相手から返ってきた応答コードを貼り付け：
+            <div class="border-t border-slate-800 pt-3 flex flex-col gap-2">
+              <span class="text-xs font-bold text-slate-300 block">
+                2. 相手から返ってきた応答コード/QRを入力：
               </span>
+              <QrCameraScanner
+                onScan={(val) => {
+                  setInputCode(val);
+                  finalizeHost();
+                }}
+              />
               <div class="flex gap-2">
                 <input
                   type="text"
@@ -439,6 +488,13 @@ export const WordWolfRoomGame: Component = () => {
                   onInput={(e) => setInputCode(e.currentTarget.value)}
                   class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-white focus:border-rose-500 focus:outline-none"
                 />
+                <button
+                  type="button"
+                  onClick={pasteIntoInput}
+                  class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-white cursor-pointer"
+                >
+                  貼付
+                </button>
                 <button
                   onClick={finalizeHost}
                   disabled={!inputCode().trim()}
@@ -453,8 +509,14 @@ export const WordWolfRoomGame: Component = () => {
           {/* Client Panel */}
           <Show when={role() === 'client'}>
             <span class="text-xs font-bold text-slate-300">
-              1. ホストの招待コードを貼り付けてください：
+              1. ホストの招待コード/QRを読み取ってください：
             </span>
+            <QrCameraScanner
+              onScan={(val) => {
+                setInputCode(val);
+                joinClient();
+              }}
+            />
             <div class="flex gap-2">
               <input
                 type="text"
@@ -464,6 +526,13 @@ export const WordWolfRoomGame: Component = () => {
                 onInput={(e) => setInputCode(e.currentTarget.value)}
                 class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-white focus:border-rose-500 focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={pasteIntoInput}
+                class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-white cursor-pointer"
+              >
+                貼付
+              </button>
               <button
                 onClick={joinClient}
                 disabled={isGenerating() || !inputCode().trim()}
@@ -480,11 +549,14 @@ export const WordWolfRoomGame: Component = () => {
             </Show>
 
             <Show when={roomCode()}>
-              <div class="border-t border-slate-800 pt-3 flex flex-col gap-2">
-                <span class="text-xs font-bold text-slate-300">
-                  2. 生成された応答コードをホストに送信：
+              <div class="border-t border-slate-800 pt-3 flex flex-col items-center gap-2.5">
+                <span class="text-xs font-bold text-slate-300 w-full text-left">
+                  2. 応答QRをホストに見せるか送信：
                 </span>
-                <div class="flex gap-2">
+                <Show when={qrCodeDataUrl()}>
+                  <QrCodeViewer src={qrCodeDataUrl()} alt="Answer QR Code" caption="ホストにこのQRを見せる (タップで拡大)" />
+                </Show>
+                <div class="flex gap-2 w-full">
                   <input
                     type="text"
                     readonly
@@ -492,6 +564,12 @@ export const WordWolfRoomGame: Component = () => {
                     value={roomCode()}
                     class="flex-1 bg-slate-950 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono text-rose-300 select-all"
                   />
+                  <button
+                    onClick={() => shareOrCopy(roomCode())}
+                    class="px-3 py-2 bg-rose-600 hover:bg-rose-500 text-xs font-bold rounded-lg text-white cursor-pointer active:scale-95"
+                  >
+                    共有
+                  </button>
                   <button
                     onClick={() => copyCode(roomCode())}
                     class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-white cursor-pointer active:scale-95"

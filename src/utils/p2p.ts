@@ -8,7 +8,75 @@ export interface P2PConnectionEvents {
   onError: (error: string) => void;
 }
 
-// SDPをコンパクトなBase64文字列に圧縮
+// Base64URL エンコード / デコード
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(str: string): Uint8Array {
+  const base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+  const binary = atob(base64 + pad);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+// URLや前後の空白からP2Pコード本体を抽出
+export function extractCodeFromInput(raw: string): string {
+  const trimmed = raw.trim();
+  const hashOrQueryMatch = trimmed.match(/(?:p2p_offer|p2p_answer)=([^&#\s]+)/);
+  if (hashOrQueryMatch?.[1]) {
+    try {
+      return decodeURIComponent(hashOrQueryMatch[1]);
+    } catch {
+      return hashOrQueryMatch[1];
+    }
+  }
+  return trimmed;
+}
+
+// SDPをコンパクトな文字列に圧縮 (deflate-raw対応ブラウザでは約1/3に圧縮)
+export async function compressSdpAsync(sdp: RTCSessionDescriptionInit): Promise<string> {
+  const json = JSON.stringify(sdp);
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      const buf = await new Response(stream).arrayBuffer();
+      return 'z:' + toBase64Url(new Uint8Array(buf));
+    } catch {
+      // フォールバック
+    }
+  }
+  return compressSdp(sdp);
+}
+
+// 圧縮文字列または従来Base64からSDPを復元
+export async function decompressSdpAsync(encoded: string): Promise<RTCSessionDescriptionInit | null> {
+  const code = extractCodeFromInput(encoded);
+  if (code.startsWith('z:') && typeof DecompressionStream !== 'undefined') {
+    try {
+      const bytes = fromBase64Url(code.slice(2));
+      const stream = new Blob([bytes as unknown as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const json = await new Response(stream).text();
+      const parsed = JSON.parse(json);
+      if (parsed && typeof parsed === 'object' && parsed.type && parsed.sdp) {
+        return parsed;
+      }
+    } catch {
+      return null;
+    }
+  }
+  return decompressSdp(code);
+}
+
+// SDPをコンパクトなBase64文字列に圧縮 (同期フォールバック用)
 export function compressSdp(sdp: RTCSessionDescriptionInit): string {
   const json = JSON.stringify(sdp);
   return btoa(encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, (_, p1) => {
@@ -68,8 +136,13 @@ export class ZeroTrustP2P {
         if (resolved) return;
         resolved = true;
         if (this.pc?.localDescription) {
-          const offerCode = compressSdp(this.pc.localDescription);
-          resolve(offerCode);
+          compressSdpAsync(this.pc.localDescription).then(resolve).catch(() => {
+            if (this.pc?.localDescription) {
+              resolve(compressSdp(this.pc.localDescription));
+            } else {
+              reject(new Error('SDP generation failed'));
+            }
+          });
         } else {
           reject(new Error('SDP generation failed'));
         }
@@ -99,7 +172,7 @@ export class ZeroTrustP2P {
   async joinGuest(offerCode: string): Promise<string> {
     this.close();
 
-    const offer = decompressSdp(offerCode);
+    const offer = await decompressSdpAsync(offerCode);
     if (!offer) throw new Error('無効な招待コードです。');
 
     this.pc = new RTCPeerConnection({
@@ -124,8 +197,13 @@ export class ZeroTrustP2P {
         if (resolved) return;
         resolved = true;
         if (this.pc?.localDescription) {
-          const answerCode = compressSdp(this.pc.localDescription);
-          resolve(answerCode);
+          compressSdpAsync(this.pc.localDescription).then(resolve).catch(() => {
+            if (this.pc?.localDescription) {
+              resolve(compressSdp(this.pc.localDescription));
+            } else {
+              reject(new Error('Answer SDP generation failed'));
+            }
+          });
         } else {
           reject(new Error('Answer SDP generation failed'));
         }
@@ -146,7 +224,7 @@ export class ZeroTrustP2P {
   async completeHostConnection(answerCode: string): Promise<void> {
     if (!this.pc) throw new Error('接続が初期化されていません。');
 
-    const answer = decompressSdp(answerCode);
+    const answer = await decompressSdpAsync(answerCode);
     if (!answer) throw new Error('無効な応答コードです。');
 
     await this.pc.setRemoteDescription(new RTCSessionDescription(answer));
@@ -208,14 +286,35 @@ export class ZeroTrustP2P {
     }
   }
 
-  // QRコード生成ヘルパー
+  // 招待URL生成 (スマホカメラで読み取ると自動でゲームが開き参加画面へ)
+  static buildInviteUrl(offerCode: string): string {
+    if (typeof window === 'undefined') return offerCode;
+    return `${window.location.origin}${window.location.pathname}#p2p_offer=${encodeURIComponent(offerCode)}`;
+  }
+
+  // URLハッシュ/クエリからP2P招待コードを取得
+  static extractOfferFromLocation(): string | null {
+    if (typeof window === 'undefined') return null;
+    const raw = window.location.hash || window.location.search;
+    if (!raw) return null;
+    const match = raw.match(/p2p_offer=([^&#]+)/);
+    if (!match?.[1]) return null;
+    try {
+      return decodeURIComponent(match[1]);
+    } catch {
+      return match[1];
+    }
+  }
+
+  // QRコード生成ヘルパー (スマホカメラで読み取りやすい高解像度・低誤り訂正レベルでドットを大きく描画)
   static async toQrCode(text: string): Promise<string> {
     try {
       return await QRCode.toDataURL(text, {
-        width: 240,
-        margin: 2,
+        width: 512,
+        margin: 3,
+        errorCorrectionLevel: 'L',
         color: {
-          dark: '#0f172a',
+          dark: '#000000',
           light: '#ffffff',
         },
       });

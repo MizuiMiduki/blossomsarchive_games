@@ -416,6 +416,30 @@ export const GAME_TRANSLATIONS: Record<string, Record<SupportedLang, LocalizedGa
     'zh-CN': { title: '瞄准训练器', titleSub: '速度与命中率测试', description: '以最快速度精准点击25个目标！测量平均反应时间（毫秒）与命中率。' },
     'zh-TW': { title: '瞄準訓練器', titleSub: '速度與命中率測試', description: '以最快速度精準點擊25個目標！測量平均反應時間（毫秒）與命中率。' },
   },
+  'cps-test': {
+    ja: { title: 'CPS連打テスト', titleSub: 'クリック速度計測', description: '制限時間内に何回クリック/タップできるか挑戦！1秒あたりの連打速度（CPS）と称号ランクを計測。' },
+    en: { title: 'CPS Click Test', titleSub: 'Clicks Per Second', description: 'Test how fast you can click or tap within the time limit! Measure your CPS speed and rank.' },
+    ru: { title: 'Тест CPS', titleSub: 'Клики в секунду', description: 'Проверьте скорость кликов за отведённое время! Измерьте свой CPS и получите ранг.' },
+    ko: { title: 'CPS 클릭 테스트', titleSub: '초당 클릭 속도', description: '제한 시간 동안 얼마나 빠르게 클릭/탭할 수 있는지 도전하세요! CPS 속도와 등급을 측정합니다.' },
+    'zh-CN': { title: 'CPS连点测试', titleSub: '每秒点击次数', description: '挑战在规定时间内点击或轻触的极限速度！测量您的每秒点击次数（CPS）与等级。' },
+    'zh-TW': { title: 'CPS連點測試', titleSub: '每秒點擊次數', description: '挑戰在規定時間內點擊或輕觸的極限速度！測量您的每秒點擊次數（CPS）與等級。' },
+  },
+  'math-sprint': {
+    ja: { title: '暗算スプリント', titleSub: '60秒スピード計算', description: '60秒間で四則演算を何問連続で解けるか挑戦！コンボ倍率でハイスコアを狙う脳トレ計算ゲーム。' },
+    en: { title: 'Math Sprint', titleSub: '60s Speed Arithmetic', description: 'Solve as many arithmetic problems as you can in 60 seconds! Build combos for a high score.' },
+    ru: { title: 'Математический спринт', titleSub: 'Быстрый счёт за 60с', description: 'Решите как можно больше примеров за 60 секунд! Собирайте комбо для рекорда.' },
+    ko: { title: '암산 스프린트', titleSub: '60초 스피드 연산', description: '60초 동안 사칙연산 문제를 연속으로 풀어보세요! 콤보 배율로 최고 점수에 도전하세요.' },
+    'zh-CN': { title: '心算冲刺', titleSub: '60秒极速算术', description: '在60秒内连续解答四则运算题目！利用连击倍率冲击高分的脑力计算游戏。' },
+    'zh-TW': { title: '心算衝刺', titleSub: '60秒極速算術', description: '在60秒內連續解答四則運算題目！利用連擊倍率衝擊高分的腦力計算遊戲。' },
+  },
+  'flash-memory': {
+    ja: { title: '瞬間記憶テスト', titleSub: '数字ポジション記憶', description: '数字の位置を一瞬で覚え、1から順番にタップ！1を押すと数字が隠れる本格的な瞬間記憶力テスト。' },
+    en: { title: 'Flash Memory Test', titleSub: 'Instant Visual Memory', description: 'Memorize the positions of numbers and tap from 1 in order! Numbers hide as soon as you tap 1.' },
+    ru: { title: 'Тест мгновенной памяти', titleSub: 'Зрительная память', description: 'Запомните расположение чисел и нажимайте от 1 по порядку! После 1 числа скрываются.' },
+    ko: { title: '순간 기억력 테스트', titleSub: '순간 시각 기억력', description: '숫자의 위치를 순식간에 외워 1부터 순서대로 탭하세요! 1을 누르면 숫자가 숨겨집니다.' },
+    'zh-CN': { title: '瞬间记忆测试', titleSub: '瞬间视觉记忆', description: '瞬间记住数字位置并从1开始按顺序点击！点击1后数字会自动隐藏。' },
+    'zh-TW': { title: '瞬間記憶測試', titleSub: '瞬間視覺記憶', description: '瞬間記住數字位置並從1開始按順序點擊！點擊1後數字會自動隱藏。' },
+  },
 };
 
 export function getLocalizedGame(

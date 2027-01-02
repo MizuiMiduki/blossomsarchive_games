@@ -354,6 +354,18 @@ for (const id of gameIds) {
         ja: '色だけでなく「音の高さとリズム」も一緒に覚えると記憶力が伸びやすくなります。毎日の「今日の1問」で同じ順番にチャレンジできます。',
         en: 'Pair each color with its musical tone and rhythm to boost recall. Try the Daily Challenge mode to test yourself on today’s shared sequence.',
       },
+      'cps-test': {
+        ja: '5秒・10秒・30秒のモードを選択し、スタートと同時に連打してください。指先の力を抜いて一定のリズムで叩くと安定した高いCPSを記録できます。',
+        en: 'Choose a 5s, 10s, or 30s mode and start clicking immediately. Relax your wrist and keep a steady rhythm to achieve a higher CPS rank.',
+      },
+      'math-sprint': {
+        ja: 'キーボードの数字キーでも画面のテンキーでも素早く入力できます。連続正解でコンボ倍率が上がるので、ミスを防ぎつつテンポ良く解答しましょう。',
+        en: 'Use your keyboard or the on-screen numpad for fast input. Consecutive correct answers boost your combo multiplier.',
+      },
+      'flash-memory': {
+        ja: '「1」を押した瞬間に他の数字が隠れるため、押す前に盤面全体の数字の位置関係をひとまとめの画像として記憶するのがコツです。',
+        en: 'All remaining numbers hide as soon as you tap 1. Memorize the spatial pattern of the entire sequence before making your first tap.',
+      },
     };
     const guideText = seoGuides[id] ? (lang === 'ja' ? seoGuides[id].ja : seoGuides[id].en) : '';
     const guideHtml = guideText
