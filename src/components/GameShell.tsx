@@ -384,8 +384,11 @@ export const GameShell: Component<GameShellProps> = (props) => {
         </div>
       </header>
 
-      {/* ゲームコンテンツ本体: ビューポート高さを最大限に活用 */}
-      <main class="w-full flex-1 flex flex-col items-center justify-center relative min-h-0 overflow-hidden">
+      {/* ゲームコンテンツ本体: ビューポート高さを最大限に活用しつつ、縦長パネル時はヘッダー被りせずスクロール可能に */}
+      <main
+        class="w-full flex-1 flex flex-col items-center relative min-h-0 overflow-y-auto"
+        style={{ 'justify-content': 'safe center' }}
+      >
         {props.children}
       </main>
 

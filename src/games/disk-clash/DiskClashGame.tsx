@@ -448,7 +448,10 @@ export const DiskClashGame: Component = () => {
         </div>
       }
     >
-      <div class="w-full max-w-md h-full flex flex-col items-center justify-center relative min-h-0 select-none p-2 gap-2">
+      <div
+        class="w-full max-w-md h-full flex flex-col items-center relative min-h-0 overflow-y-auto select-none p-2 gap-2"
+        style={{ 'justify-content': 'safe center' }}
+      >
         {/* P2P 招待パネル */}
         <Show when={playMode() === 'p2p' && p2pStatus() !== 'connected'}>
           <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-3xl shadow-xl text-xs flex flex-col gap-2">

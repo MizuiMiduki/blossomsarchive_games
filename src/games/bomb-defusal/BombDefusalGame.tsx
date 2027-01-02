@@ -305,7 +305,10 @@ export const BombDefusalGame: Component = () => {
         </div>
       }
     >
-      <div class="w-full max-w-2xl h-full flex flex-col items-center justify-center relative min-h-0 select-none p-2 gap-3">
+      <div
+        class="w-full max-w-2xl h-full flex flex-col items-center relative min-h-0 overflow-y-auto select-none p-2 gap-3"
+        style={{ 'justify-content': 'safe center' }}
+      >
         {/* ロール選択 / P2P接続画面 */}
         <Show when={!role()}>
           <div class="w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-xl flex flex-col items-center max-w-md text-center">

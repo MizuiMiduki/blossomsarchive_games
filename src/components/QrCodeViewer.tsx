@@ -25,7 +25,7 @@ export const QrCodeViewer: Component<QrCodeViewerProps> = (props) => {
           src={props.src}
           alt={props.alt || 'P2P QR Code'}
           class="block"
-          style={{ width: '240px', height: '240px', 'image-rendering': 'pixelated' }}
+          style={{ width: '168px', height: '168px', 'image-rendering': 'pixelated' }}
         />
         <span class="text-[11px] font-bold text-slate-600">
           {props.caption || 'タップで大きく拡大表示'}
