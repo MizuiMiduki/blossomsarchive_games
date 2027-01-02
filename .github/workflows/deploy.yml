@@ -136,6 +136,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: "./dist/"
           server-dir: "${{ secrets.FTP_TARGET_DIR }}"
+          timeout: 180000
           dangerous-clean-slate: ${{ github.event_name == 'workflow_dispatch' && inputs['サーバーを全削除して再デプロイ'] || false }}
           exclude: |
             **/.git*
