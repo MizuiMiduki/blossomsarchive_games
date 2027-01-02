@@ -53,14 +53,14 @@ function packMinimalDataChannelSdp(sdp: RTCSessionDescriptionInit): string | nul
   const mid = lines.find((l) => l.startsWith('a=mid:'))?.slice(6) || '0';
   if (!ufrag || !pwd || !fp) return null;
 
-  // UDP candidate のみ最大4件（srflx優先 + IPv4 host優先）に絞る（candidate文字列自体は破壊しない）
+  // UDP candidate（srflx + host）を最大6件まで保持（複数NIC環境でWi-Fi候補を落とさないため）
   const allCands = lines
     .filter((l) => l.startsWith('a=candidate:') && l.toLowerCase().includes(' udp '))
     .map((l) => l.slice(12));
   const srflx = allCands.filter((c) => c.includes(' typ srflx'));
   const ipv4Host = allCands.filter((c) => c.includes(' typ host') && !c.includes('.local') && !c.includes(':'));
   const otherHost = allCands.filter((c) => c.includes(' typ host') && (c.includes('.local') || c.includes(':')));
-  const cands = [...srflx.slice(0, 2), ...ipv4Host.slice(0, 2), ...otherHost.slice(0, 1)].slice(0, 4);
+  const cands = [...srflx.slice(0, 3), ...ipv4Host.slice(0, 2), ...otherHost.slice(0, 3)].slice(0, 6);
 
   return JSON.stringify([sdp.type === 'offer' ? 0 : 1, ufrag, pwd, fp.replace(/:/g, ''), setup, cands, mid]);
 }
